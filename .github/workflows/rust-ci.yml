@@ -10,8 +10,8 @@ jobs:
     name: Rustfmt Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rs/toolchain@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions-rs/toolchain@v1.0.7
         with:
             toolchain: stable
             profile: minimal
@@ -24,7 +24,7 @@ jobs:
     name: Clippy Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Check workflow permissions
         id: check_permissions
         uses: scherermichael-oss/action-has-permission@1.0.6
@@ -33,14 +33,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run clippy action to produce annotations
-        uses: actions-rs/clippy-check@v1
+        uses: actions-rs/clippy-check@v1.0.7
         if: ${{ steps.check_permissions.outputs.has-permission }}
         with:
           # GitHub displays the clippy job and its results as separate entries
           name: Clippy (stable) Results
           token: ${{ secrets.GITHUB_TOKEN }}
           args: --all-features --all-targets -- -D warnings
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.0.7
         with:
             toolchain: stable
             profile: minimal
@@ -54,8 +54,8 @@ jobs:
     name: Security Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rs/audit-check@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions-rs/audit-check@v1.2.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -68,8 +68,8 @@ jobs:
           - stable
           - 1.85.0
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rs/toolchain@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions-rs/toolchain@v1.0.7
         with:
             toolchain: ${{ matrix.rust }}
             profile: minimal
@@ -86,8 +86,8 @@ jobs:
           - stable
           - 1.85.0
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rs/toolchain@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions-rs/toolchain@v1.0.7
         with:
             toolchain: ${{ matrix.rust }}
             profile: minimal
@@ -99,8 +99,8 @@ jobs:
     name: Code coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions-rs/toolchain@v1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions-rs/toolchain@v1.0.7
         with:
           toolchain: stable
           profile: minimal
@@ -111,7 +111,7 @@ jobs:
       - name: Generate code coverage
         run: cargo llvm-cov --all-features --workspace --lcov --output-path lcov.info
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: lcov.info
