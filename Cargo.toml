@@ -20,7 +20,7 @@ maintenance = { status = "passively-maintained" }
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 lcov = { version = "0.8", path = "lcov" }
-regex = "1"
+regex = "1.13.2"
 
 [dev-dependencies]
 version-sync = "0.9.5"
