@@ -6,16 +6,16 @@ use std::path::Path;
 fn test_readme_identical() {
     let mut source = File::open("src/lib.rs").expect("failed to open source file");
     let mut template = File::open("README.tpl").expect("failed to open template file");
-    let mut expected = cargo_readme::generate_readme(
-        Path::new("."),
-        &mut source,
-        Some(&mut template),
-        true,
-        true,
-        true,
-        true,
-    )
-    .expect("failed to generate readme");
+    let options = cargo_readme::ReadmeOptions {
+        add_title: true,
+        add_badges: true,
+        add_license: true,
+        indent_headings: true,
+        extract_from_comment: true,
+    };
+    let mut expected =
+        cargo_readme::generate_readme(Path::new("."), &mut source, Some(&mut template), options)
+            .expect("failed to generate readme");
     expected.push('\n');
 
     let mut readme = String::new();
