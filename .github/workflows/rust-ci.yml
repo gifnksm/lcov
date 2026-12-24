@@ -107,7 +107,7 @@ jobs:
           override: true
           components: llvm-tools-preview
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@v2.91.5
+        uses: taiki-e/install-action@v2.91.6
         with:
           tool: cargo-llvm-cov
       - name: Generate code coverage
