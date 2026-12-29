@@ -10,7 +10,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.2.0'
         - 'scherermichael-oss/action-has-permission@1.0.6'
-        - 'taiki-e/install-action@v2.91.9'
+        - 'taiki-e/install-action@v2.91.10'
 dependencies:
     'actions-rs/audit-check@v1.2.0':
         ref: 'v1.2.0'
@@ -49,8 +49,8 @@ dependencies:
         commit: 'sha1-136e061bfe093832d87f090dd768e14e27a740d3'
         owner_id: 63119622
         repo_id: 252242096
-    'taiki-e/install-action@v2.91.9':
-        ref: 'v2.91.9'
-        commit: 'sha1-22bcfa50df7492e061fabef284e558f934ac863e'
+    'taiki-e/install-action@v2.91.10':
+        ref: 'v2.91.10'
+        commit: 'sha1-fa9a24974447b01f323a039fb99616ba813a2037'
         owner_id: 43724913
         repo_id: 442947557
