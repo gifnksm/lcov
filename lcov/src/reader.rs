@@ -1,6 +1,7 @@
 //! A reader of [LCOV records].
 //!
 //! The [`Reader`] structure reads LCOV records from arbitrary buffered reader.
+//! Blank lines are ignored.
 //!
 //! If you want to create a reader which reads am LCOV tracefile, you can use [`open_file`] function.
 //!
@@ -113,11 +114,55 @@ where
     type Item = Result<Record, Error>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        self.lines.next().map(|line| {
-            line.map_err(Error::Io).and_then(|line| {
-                self.line += 1;
-                line.parse().map_err(|e| Error::ParseRecord(self.line, e))
-            })
-        })
+        loop {
+            let line = match self.lines.next()? {
+                Ok(line) => line,
+                Err(error) => return Some(Err(Error::Io(error))),
+            };
+            self.line += 1;
+            if line.trim().is_empty() {
+                continue;
+            }
+            return Some(
+                line.parse()
+                    .map_err(|error| Error::ParseRecord(self.line, error)),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ignores_blank_lines() {
+        let input = "\nTN:test\n \t\r\nSF:foo.c\nend_of_record\n\n";
+        let records = Reader::new(input.as_bytes())
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+
+        assert_eq!(
+            records,
+            vec![
+                Record::TestName {
+                    name: "test".into()
+                },
+                Record::SourceFile {
+                    path: "foo.c".into()
+                },
+                Record::EndOfRecord,
+            ]
+        );
+    }
+
+    #[test]
+    fn blank_lines_do_not_break_line_numbers() {
+        let mut reader = Reader::new("\n \nFOO:1,2".as_bytes());
+
+        assert!(matches!(
+            reader.next(),
+            Some(Err(Error::ParseRecord(3, ParseRecordError::UnknownRecord)))
+        ));
     }
 }
