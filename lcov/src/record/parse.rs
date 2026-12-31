@@ -1,7 +1,6 @@
+use std::{num::ParseIntError, path::PathBuf, str::FromStr};
+
 use super::{Record, RecordKind};
-use std::num::ParseIntError;
-use std::path::PathBuf;
-use std::str::FromStr;
 
 /// All possible errors that can occur when parsing LCOV record kind.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -41,9 +40,11 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::Record;
-    /// use lcov::record::ParseRecordError;
-    /// assert_eq!("FNDA:3".parse::<Record>(), Err(ParseRecordError::FieldNotFound("name")));
+    /// use lcov::{record::ParseRecordError, Record};
+    /// assert_eq!(
+    ///     "FNDA:3".parse::<Record>(),
+    ///     Err(ParseRecordError::FieldNotFound("name"))
+    /// );
     /// ```
     #[error("field `{}` not found", _0)]
     FieldNotFound(&'static str),
@@ -53,9 +54,11 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::Record;
-    /// use lcov::record::ParseRecordError;
-    /// assert_eq!("LF:1,2".parse::<Record>(), Err(ParseRecordError::TooManyFields));
+    /// use lcov::{record::ParseRecordError, Record};
+    /// assert_eq!(
+    ///     "LF:1,2".parse::<Record>(),
+    ///     Err(ParseRecordError::TooManyFields)
+    /// );
     /// ```
     #[error("too many fields found")]
     TooManyFields,
@@ -67,9 +70,11 @@ pub enum ParseRecordError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::Record;
-    /// use lcov::record::ParseRecordError;
-    /// assert_matches!("LH:foo".parse::<Record>(), Err(ParseRecordError::ParseIntError("hit", _)));
+    /// use lcov::{record::ParseRecordError, Record};
+    /// assert_matches!(
+    ///     "LH:foo".parse::<Record>(),
+    ///     Err(ParseRecordError::ParseIntError("hit", _))
+    /// );
     /// # }
     /// ```
     #[error("invalid value of field `{}`: {}", _0, _1)]
@@ -80,9 +85,11 @@ pub enum ParseRecordError {
     /// # Example
     ///
     /// ```rust
-    /// use lcov::Record;
-    /// use lcov::record::ParseRecordError;
-    /// assert_eq!("FOO:1,2".parse::<Record>(), Err(ParseRecordError::UnknownRecord));
+    /// use lcov::{record::ParseRecordError, Record};
+    /// assert_eq!(
+    ///     "FOO:1,2".parse::<Record>(),
+    ///     Err(ParseRecordError::UnknownRecord)
+    /// );
     /// ```
     #[error("unknown record")]
     UnknownRecord,

@@ -1,5 +1,4 @@
-use super::Record;
-use super::Record::*;
+use super::{Record, Record::*};
 
 fn check_parse_ok(s: &str, rec: &Record) {
     assert_eq!(s.parse::<Record>().unwrap(), *rec);

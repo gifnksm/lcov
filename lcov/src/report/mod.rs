@@ -3,15 +3,15 @@
 //! The [`Report`] structure contains coverage information of every file.
 //!
 //! [`Report`]: struct.Report.html
+use std::{
+    collections::{btree_map::Entry, BTreeMap},
+    fmt,
+    path::Path,
+};
+
 pub use self::error::{MergeError, ParseError};
-use self::parser::Parser;
-use self::section::Sections;
-use super::reader::Error as ReadError;
-use super::{Reader, Record, RecordKind};
-use std::collections::btree_map::Entry;
-use std::collections::BTreeMap;
-use std::fmt;
-use std::path::Path;
+use self::{parser::Parser, section::Sections};
+use super::{reader::Error as ReadError, Reader, Record, RecordKind};
 
 #[macro_use]
 mod parser;
@@ -46,7 +46,6 @@ pub mod section;
 /// # }
 /// # fn main() {}
 /// ```
-///
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct Report {
     /// Coverage information about every source files.
@@ -71,7 +70,7 @@ impl Report {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Report, Reader};
+    /// use lcov::{Reader, Report};
     ///
     /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
     /// let input = "\
@@ -172,7 +171,7 @@ impl Report {
     /// let mut report = Report::from_file("report.info")?;
     /// // ... Manipulate report
     /// for record in report.into_records() {
-    ///    println!("{}", record);
+    ///     println!("{}", record);
     /// }
     /// # Ok(())
     /// # }

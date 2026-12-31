@@ -3,9 +3,9 @@
 //! Some coverage information is stored in a [`Branches`] as `BTreeMap` .
 //!
 //! [`Branches`]: ./type.Branches.html
+use std::{collections::BTreeMap, iter};
+
 use super::{Merge, MergeError, Record};
-use std::collections::BTreeMap;
-use std::iter;
 
 /// A map of coverage information about branches.
 pub type Branches = BTreeMap<Key, Value>;

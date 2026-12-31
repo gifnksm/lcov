@@ -8,10 +8,13 @@
 //! [LCOV records]: ../enum.Record.html
 //! [`Reader`]: struct.Reader.html
 //! [`open_file`]: ../fn.open_file.html
+use std::{
+    fs::File,
+    io::{self, BufRead, BufReader, Lines},
+    path::Path,
+};
+
 use super::record::{ParseRecordError, Record};
-use std::fs::File;
-use std::io::{self, BufRead, BufReader, Lines};
-use std::path::Path;
 
 /// Reading an LCOV records from a buffered reader.
 #[derive(Debug)]
@@ -26,8 +29,8 @@ impl<B> Reader<B> {
     /// # Examples
     ///
     /// ```rust
-    /// use std::io::BufReader;
-    /// use std::fs::File;
+    /// use std::{fs::File, io::BufReader};
+    ///
     /// use lcov::Reader;
     ///
     /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
@@ -96,11 +99,15 @@ pub enum Error {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::Reader;
-    /// use lcov::reader::Error as ReadError;
-    /// use lcov::record::ParseRecordError;
+    /// use lcov::{reader::Error as ReadError, record::ParseRecordError, Reader};
     /// let mut reader = Reader::new("FOO:1,2".as_bytes());
-    /// assert_matches!(reader.next(), Some(Err(ReadError::ParseRecord(1, ParseRecordError::UnknownRecord))));
+    /// assert_matches!(
+    ///     reader.next(),
+    ///     Some(Err(ReadError::ParseRecord(
+    ///         1,
+    ///         ParseRecordError::UnknownRecord
+    ///     )))
+    /// );
     /// # }
     /// ```
     #[error("invalid record syntax at line {}: {}", _0, _1)]

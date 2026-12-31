@@ -3,13 +3,10 @@
 //! Some coverage information is stored in a [`Sections`] as `BTreeMap` .
 //!
 //! [`Sections`]: ./type.Sections.html
-use self::branch::Branches;
-use self::function::Functions;
-use self::line::Lines;
+use std::{collections::BTreeMap, iter, path::PathBuf};
+
+use self::{branch::Branches, function::Functions, line::Lines};
 use super::{Merge, MergeError, ParseError, Parser, ReadError, Record, RecordKind};
-use std::collections::BTreeMap;
-use std::iter;
-use std::path::PathBuf;
 
 pub mod branch;
 pub mod function;

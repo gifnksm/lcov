@@ -83,11 +83,24 @@
 //! let mut reader = Reader::new(input.as_bytes());
 //!
 //! let records = reader.collect::<Result<Vec<_>, _>>()?;
-//! assert_eq!(records[0], Record::TestName { name: "test_name".into() });
-//! assert_eq!(records[1], Record::SourceFile { path: "/path/to/source/file.rs".into() });
+//! assert_eq!(
+//!     records[0],
+//!     Record::TestName {
+//!         name: "test_name".into()
+//!     }
+//! );
+//! assert_eq!(
+//!     records[1],
+//!     Record::SourceFile {
+//!         path: "/path/to/source/file.rs".into()
+//!     }
+//! );
 //!
 //! // Creates an `String` in tracefile format. In this example, it is the same as `input`.
-//! let output = records.into_iter().map(|rec| format!("{}\n", rec)).collect::<String>();
+//! let output = records
+//!     .into_iter()
+//!     .map(|rec| format!("{}\n", rec))
+//!     .collect::<String>();
 //! assert_eq!(input, output);
 //! # Ok(())
 //! # }

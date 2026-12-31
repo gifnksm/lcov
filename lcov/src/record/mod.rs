@@ -3,8 +3,9 @@
 //! The [`Record`] structure represents all kinds of LCOV records.
 //!
 //! [`Record`]: enum.Record.html
-pub use self::parse::*;
 use std::path::PathBuf;
+
+pub use self::parse::*;
 
 mod display;
 mod parse;
@@ -28,7 +29,12 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("TN:test_name".parse(), Ok(Record::TestName { name: "test_name".into() }));
+    /// assert_eq!(
+    ///     "TN:test_name".parse(),
+    ///     Ok(Record::TestName {
+    ///         name: "test_name".into()
+    ///     })
+    /// );
     /// ```
     TestName {
         /// test name
@@ -40,8 +46,12 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("SF:/usr/include/stdio.h".parse(),
-    ///            Ok(Record::SourceFile { path: "/usr/include/stdio.h".into() }));
+    /// assert_eq!(
+    ///     "SF:/usr/include/stdio.h".parse(),
+    ///     Ok(Record::SourceFile {
+    ///         path: "/usr/include/stdio.h".into()
+    ///     })
+    /// );
     /// ```
     SourceFile {
         /// Absolute path to the source file.
@@ -54,8 +64,13 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("FN:10,main".parse(),
-    ///            Ok(Record::FunctionName { name: "main".into(), start_line: 10 }));
+    /// assert_eq!(
+    ///     "FN:10,main".parse(),
+    ///     Ok(Record::FunctionName {
+    ///         name: "main".into(),
+    ///         start_line: 10
+    ///     })
+    /// );
     /// ```
     FunctionName {
         /// Function name.
@@ -69,8 +84,13 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("FNDA:1,main".parse(),
-    ///            Ok(Record::FunctionData { name: "main".into(), count: 1 }));
+    /// assert_eq!(
+    ///     "FNDA:1,main".parse(),
+    ///     Ok(Record::FunctionData {
+    ///         name: "main".into(),
+    ///         count: 1
+    ///     })
+    /// );
     /// ```
     FunctionData {
         /// Function name.
@@ -111,10 +131,24 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("BRDA:10,30,40,-".parse(),
-    ///            Ok(Record::BranchData { line: 10, block: 30, branch: 40, taken: None }));
-    /// assert_eq!("BRDA:10,30,40,3".parse(),
-    ///            Ok(Record::BranchData { line: 10, block: 30, branch: 40, taken: Some(3) }));
+    /// assert_eq!(
+    ///     "BRDA:10,30,40,-".parse(),
+    ///     Ok(Record::BranchData {
+    ///         line: 10,
+    ///         block: 30,
+    ///         branch: 40,
+    ///         taken: None
+    ///     })
+    /// );
+    /// assert_eq!(
+    ///     "BRDA:10,30,40,3".parse(),
+    ///     Ok(Record::BranchData {
+    ///         line: 10,
+    ///         block: 30,
+    ///         branch: 40,
+    ///         taken: Some(3)
+    ///     })
+    /// );
     /// ```
     BranchData {
         /// Line number.
@@ -157,9 +191,22 @@ pub enum Record {
     ///
     /// ```rust
     /// use lcov::Record;
-    /// assert_eq!("DA:8,30".parse(), Ok(Record::LineData { line: 8, count: 30, checksum: None }));
-    /// assert_eq!("DA:8,30,asdfasdf".parse(),
-    ///            Ok(Record::LineData { line: 8, count: 30, checksum: Some("asdfasdf".into()) }));
+    /// assert_eq!(
+    ///     "DA:8,30".parse(),
+    ///     Ok(Record::LineData {
+    ///         line: 8,
+    ///         count: 30,
+    ///         checksum: None
+    ///     })
+    /// );
+    /// assert_eq!(
+    ///     "DA:8,30,asdfasdf".parse(),
+    ///     Ok(Record::LineData {
+    ///         line: 8,
+    ///         count: 30,
+    ///         checksum: Some("asdfasdf".into())
+    ///     })
+    /// );
     /// ```
     LineData {
         /// Line number.

@@ -1,5 +1,6 @@
-use super::{Record, RecordKind};
 use std::fmt::{Display, Formatter, Result};
+
+use super::{Record, RecordKind};
 
 impl Display for RecordKind {
     fn fmt(&self, f: &mut Formatter) -> Result {
