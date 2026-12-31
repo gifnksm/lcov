@@ -153,3 +153,26 @@ fn line_filter() {
 
     execute().expect("error");
 }
+
+#[test]
+fn report_ignores_blank_lines() {
+    let input = "\
+SF:./lib/solargraph/rails/annotations/class.rb
+
+BRF:0
+BRH:0
+end_of_record
+";
+    let expected_input = "\
+SF:./lib/solargraph/rails/annotations/class.rb
+BRF:0
+BRH:0
+end_of_record
+";
+
+    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let expected =
+        Report::from_reader(Reader::new(expected_input.as_bytes())).expect("parse report");
+
+    assert_eq!(report, expected);
+}
