@@ -149,8 +149,8 @@ with a new minor version.
 This project is licensed under either of [Apache License, Version 2.0] or
 [MIT license] at your option.
 
-[Apache License, Version 2.0]: ../LICENSE-APACHE
-[MIT license]: ../LICENSE-MIT
+[Apache License, Version 2.0]: LICENSE-APACHE
+[MIT license]: LICENSE-MIT
 
 ## Contribution
 
