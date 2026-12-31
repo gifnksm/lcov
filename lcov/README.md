@@ -49,7 +49,7 @@ For details of the LCOV tracefile syntax, see
 Parsing an LCOV tracefile:
 
 ````rust
-use lcov::{Record, RecordKind, Reader};
+use lcov::{Reader, Record, RecordKind};
 
 // Reader yields records or read and parse errors.
 let mut reader = Reader::open_file("tests/fixtures/report.info")?;

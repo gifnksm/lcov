@@ -71,13 +71,12 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn main() {
     /// use lcov::{Record, record::ParseRecordError};
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     "LH:foo".parse::<Record>(),
     ///     Err(ParseRecordError::ParseIntError("hit", _))
-    /// );
+    /// ));
     /// # }
     /// ```
     #[error("invalid value of field `{}`: {}", _0, _1)]

@@ -31,13 +31,7 @@ pub trait FilterMap {
     /// use lcov::filter::FilterMap;
     ///
     /// let mut v = vec![1, 3, 2, 4, 1, 9, 30];
-    /// v.filter_map(|n| {
-    ///     if n % 2 == 0 {
-    ///         Some(n / 2)
-    ///     } else {
-    ///         None
-    ///     }
-    /// });
+    /// v.filter_map(|n| if n % 2 == 0 { Some(n / 2) } else { None });
     /// assert_eq!(v, &[1, 2, 15]);
     /// ```
     fn filter_map<F>(&mut self, f: F)
