@@ -1,11 +1,16 @@
+use std::{
+    collections::HashMap,
+    fs::File,
+    io::{self, BufRead, BufReader, Read, Write},
+    iter::FromIterator,
+    path::{Path, PathBuf},
+};
+
 use indoc::{formatdoc, indoc};
-use lcov::filter::{FilterMap, LineNum};
-use lcov::{Reader, Record, Report};
-use std::collections::HashMap;
-use std::fs::File;
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::iter::FromIterator;
-use std::path::{Path, PathBuf};
+use lcov::{
+    filter::{FilterMap, LineNum},
+    Reader, Record, Report,
+};
 
 const FIXTURE_DIR: &str = "./tests/fixtures";
 const FIXTURE_GLOB: &str = "./tests/fixtures/*.info";

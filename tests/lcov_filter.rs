@@ -1,5 +1,4 @@
-use std::path::PathBuf;
-use std::process::Command;
+use std::{path::PathBuf, process::Command};
 
 fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_lcov-filter")

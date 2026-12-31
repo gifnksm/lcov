@@ -10,10 +10,10 @@
 #![warn(unused_qualifications)]
 #![warn(unused_results)]
 
+use std::{path::PathBuf, process};
+
 use clap::Parser;
 use lcov::Report;
-use std::path::PathBuf;
-use std::process;
 
 #[derive(Debug, clap::Parser)]
 #[clap(about = "Merges LCOV tracefiles")]

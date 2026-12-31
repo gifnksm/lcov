@@ -3,9 +3,9 @@
 //! Some coverage information is stored in a [`Lines`] as `BTreeMap` .
 //!
 //! [`Lines`]: ./type.Linesh.html
+use std::{collections::BTreeMap, iter};
+
 use super::{Merge, MergeError, Record};
-use std::collections::BTreeMap;
-use std::iter;
 
 /// A map of coverage information about lines.
 pub type Lines = BTreeMap<Key, Value>;

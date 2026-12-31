@@ -10,12 +10,15 @@
 #![warn(unused_qualifications)]
 #![warn(unused_results)]
 
+use std::{
+    path::{Path, PathBuf},
+    process,
+    str::FromStr,
+};
+
 use clap::Parser;
 use lcov::Report;
 use regex::Regex;
-use std::path::{Path, PathBuf};
-use std::process;
-use std::str::FromStr;
 
 #[derive(Debug, clap::Parser)]
 #[clap(about = "Filters LCOV tracefiles with path remapping")]
@@ -211,8 +214,9 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::path::Path;
+
+    use super::*;
 
     #[test]
     fn normalize_replacement_variants() {

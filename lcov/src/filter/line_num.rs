@@ -4,12 +4,14 @@
 //!
 //! [`Section`]: ../../report/section/index.html
 //! [`LineNum`]: struct.LineNum.html
+use std::{
+    collections::{btree_map::Entry, BTreeMap, Bound},
+    iter::{self, Extend, FromIterator},
+    mem, ops,
+};
+
 use super::FilterMap;
 use crate::report::section;
-use std::collections::btree_map::Entry;
-use std::collections::{BTreeMap, Bound};
-use std::iter::{self, Extend, FromIterator};
-use std::{mem, ops};
 
 /// A [`Section`] filter that extracts only the records related to the specified line numbers.
 ///
@@ -18,11 +20,12 @@ use std::{mem, ops};
 /// # Examples
 ///
 /// ```rust
-/// use lcov::Report;
-/// use lcov::filter::{FilterMap, LineNum};
-/// use std::collections::HashMap;
-/// use std::path::PathBuf;
-/// use std::iter::FromIterator;
+/// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
+///
+/// use lcov::{
+///     filter::{FilterMap, LineNum},
+///     Report,
+/// };
 ///
 /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
 /// // Creates a `Report` from file.
@@ -32,14 +35,18 @@ use std::{mem, ops};
 /// let mut filter = HashMap::new();
 /// filter.insert(
 ///     PathBuf::from("foo.rs"),
-///     LineNum::from_iter([0..5, 10..20].iter().cloned())
+///     LineNum::from_iter([0..5, 10..20].iter().cloned()),
 /// );
 ///
 /// // Filters the coverage information.
 /// report.sections.filter_map(|(key, mut value)| {
 ///     filter.get(&key.source_file).and_then(|filter| {
 ///         filter.apply(&mut value);
-///         if value.is_empty() { None } else { Some((key, value)) }
+///         if value.is_empty() {
+///             None
+///         } else {
+///             Some((key, value))
+///         }
 ///     })
 /// });
 /// # Ok(())
@@ -92,11 +99,12 @@ impl LineNum {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::Report;
-    /// use lcov::filter::{FilterMap, LineNum};
-    /// use std::collections::HashMap;
-    /// use std::path::PathBuf;
-    /// use std::iter::FromIterator;
+    /// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
+    ///
+    /// use lcov::{
+    ///     filter::{FilterMap, LineNum},
+    ///     Report,
+    /// };
     ///
     /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
     /// // Creates a `Report` from file.
@@ -106,14 +114,18 @@ impl LineNum {
     /// let mut filter = HashMap::new();
     /// filter.insert(
     ///     PathBuf::from("foo.rs"),
-    ///     LineNum::from_iter([0..5, 10..20].iter().cloned())
+    ///     LineNum::from_iter([0..5, 10..20].iter().cloned()),
     /// );
     ///
     /// // Filters the coverage information.
     /// report.sections.filter_map(|(key, mut value)| {
     ///     filter.get(&key.source_file).and_then(|filter| {
     ///         filter.apply(&mut value);
-    ///         if value.is_empty() { None } else { Some((key, value)) }
+    ///         if value.is_empty() {
+    ///             None
+    ///         } else {
+    ///             Some((key, value))
+    ///         }
     ///     })
     /// });
     /// # Ok(())

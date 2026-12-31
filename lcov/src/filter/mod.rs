@@ -1,6 +1,8 @@
 //! Filters for a LCOV report.
-use std::iter::{Extend, IntoIterator};
-use std::mem;
+use std::{
+    iter::{Extend, IntoIterator},
+    mem,
+};
 
 pub mod line_num;
 
@@ -14,13 +16,7 @@ pub use self::line_num::LineNum;
 /// use lcov::filter::FilterMap;
 ///
 /// let mut v = vec![1, 3, 2, 4, 1, 9, 30];
-/// v.filter_map(|n| {
-///     if n % 2 == 0 {
-///         Some(n / 2)
-///     } else {
-///         None
-///     }
-/// });
+/// v.filter_map(|n| if n % 2 == 0 { Some(n / 2) } else { None });
 /// assert_eq!(v, &[1, 2, 15]);
 /// ```
 pub trait FilterMap {
