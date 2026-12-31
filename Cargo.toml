@@ -5,8 +5,8 @@ edition = "2021"
 rust-version = "1.85.0"
 description = "Utility commands to operate and analyze LCOV trace file at blazingly fast."
 readme = "README.md"
-repository = "https://github.com/gifnksm/lcov/"
-license = "MIT/Apache-2.0"
+repository.workspace = true
+license.workspace = true
 keywords = ["coverage", "gcov", "lcov"]
 categories = ["command-line-utilities", "parsing"]
 
@@ -26,13 +26,28 @@ pre-release-hook = ["cargo", "test", "--workspace"]
 maintenance = { status = "passively-maintained" }
 
 [dependencies]
-clap = { version = "4.6.10", features = ["derive"] }
-lcov = { path = "lcov", version = "0.8" }
-regex = "1.13.2"
+clap = { workspace = true, features = ["derive"] }
+lcov.workspace = true
+regex.workspace = true
 
 [dev-dependencies]
-version-sync = "0.9.5"
+version-sync.workspace = true
 
 [workspace]
 resolver = "3"
 members = ["lcov"]
+
+[workspace.dependencies]
+cargo-readme = "3.4.2"
+clap = "4.6.10"
+glob = "0.3.4"
+indoc = "2.0.9"
+lcov = { path = "lcov", version = "0.8.2" }
+matches = "0.1.10"
+regex = "1.13.2"
+thiserror = "2.0.24"
+version-sync = "0.9.5"
+
+[workspace.package]
+repository = "https://github.com/gifnksm/lcov/"
+license = "MIT OR Apache-2.0"
