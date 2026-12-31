@@ -28,6 +28,11 @@ version-sync = "0.9.5"
 
 [package.metadata.release]
 pre-release-replacements = [
+    { file = "CHANGELOG.md", search = "\\[Unreleased\\]", replace = "[{{version}}]", exactly = 2 },
+    { file = "CHANGELOG.md", search = "\\.\\.\\.HEAD", replace = "...{{tag_name}}", exactly = 1 },
+    { file = "CHANGELOG.md", search = "ReleaseDate", replace = "{{date}}", exactly = 1 },
+    { file = "CHANGELOG.md", search = "<!-- next-header -->", replace = "<!-- next-header -->\n\n## [Unreleased] - ReleaseDate", exactly = 1 },
+    { file = "CHANGELOG.md", search = "<!-- next-url -->", replace = "<!-- next-url -->\n[Unreleased]: https://github.com/gifnksm/lcov/compare/{{tag_name}}...HEAD", exactly = 1 },
     { file = "dist/pkgbuild/PKGBUILD", search = "pkgver=[0-9\\.]+", replace = "pkgver={{version}}" },
     { file = "dist/pkgbuild/PKGBUILD", search = "pkgrel=[0-9\\.]+", replace = "pkgrel=1" },
 ]

@@ -1,0 +1,161 @@
+# Changelog
+
+All notable changes to lcov will be documented in this file.
+
+The format is based on [Keep a Changelog], and this project adheres to
+[Semantic Versioning].
+
+[Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
+[Semantic Versioning]: https://semver.org/spec/v2.0.0.html
+
+<!-- next-header -->
+
+## [Unreleased] - ReleaseDate
+
+### Fixed
+
+* Skip blank and whitespace-only lines in `Reader` while preserving physical
+  line numbers in parse errors. ([#246])
+
+## [0.8.2] - 2026-03-22
+
+### Changed
+
+* Raise the minimum supported Rust version from 1.56.1 to 1.85.0.
+
+## [0.8.1] - 2022-07-18
+
+### Changed
+
+* Mark the crate as passively maintained in its package metadata.
+
+## [0.8.0] - 2022-07-18
+
+### Changed
+
+* Declare Rust 1.56.1 as the minimum supported Rust version.
+
+## [0.7.2] - 2022-06-26
+
+### Changed
+
+* Remove the obsolete Travis CI badge from the package metadata and clean up
+  the release script.
+
+## [0.7.1] - 2022-06-26
+
+### Changed
+
+* Move CI and release automation from Travis CI to GitHub Actions.
+
+## [0.7.0] - 2021-09-26
+
+### Changed
+
+* **Breaking:** `ParseError::UnexpectedRecord` now has named `found` and
+  `expected` fields. Its error message identifies both record kinds.
+
+### Fixed
+
+* Accept coverage records that appear out of order within a section. ([#31])
+
+## [0.6.0] - 2020-07-29
+
+### Changed
+
+* **Breaking:** Error types implement `std::error::Error`, and
+  `ParseError::Read` contains a typed `reader::Error`. Custom iterators passed
+  to `Report::from_reader` must produce errors convertible to `reader::Error`.
+
+## [0.5.0] - 2019-02-18
+
+### Changed
+
+* Migrate the crate to the Rust 2018 edition.
+
+## [0.4.2] - 2018-05-03
+
+### Changed
+
+* Check the workspace's `Cargo.lock` into the repository to record dependency
+  versions.
+
+## [0.4.1] - 2018-04-15
+
+### Fixed
+
+* Handle repeated `TN:` records before a source file and ignore stray `TN:`
+  records at the end of a tracefile.
+
+## [0.4.0] - 2018-02-18
+
+### Changed
+
+* **Breaking:** Apply a `LineNum` filter to each report section with
+  `LineNum::apply` and select ranges with `LineNum::insert(range)`. Callers
+  select the filter for each source file.
+
+## [0.3.0] - 2018-02-13
+
+### Added
+
+* Add `Report::from_file` to parse a report directly from a file path.
+
+### Changed
+
+* **Breaking:** Use `Reader::open_file` in place of `lcov::open_file` to read
+  records from a file.
+
+## [0.2.0] - 2018-02-12
+
+### Added
+
+* Expose `Report::sections` so callers can inspect and modify coverage data by
+  test name and source file.
+* Add `Report::merge_lossy` to merge coverage while ignoring conflicts such as
+  checksum mismatches.
+
+### Changed
+
+* **Breaking:** Parse inputs with `Report::from_reader` before passing the
+  resulting reports to `Report::merge`. Use `Report::into_records` to turn a
+  report back into records.
+
+## [0.1.2] - 2018-02-10
+
+### Added
+
+* Add `lcov::open_file` to iterate over a tracefile's records from a file path.
+
+## [0.1.1] - 2018-02-09
+
+### Changed
+
+* Move the library into the `lcov` workspace member so it can be released
+  separately from `lcov-util`.
+
+## [0.1.0] - 2018-02-05
+
+* First release with LCOV tracefile parsing, merging, and line filtering.
+
+<!-- next-url -->
+[Unreleased]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.2...HEAD
+[0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
+[0.8.1]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.0...lcov-v0.8.1
+[0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0
+[0.7.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.1...lcov-v0.7.2
+[0.7.1]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.0...lcov-v0.7.1
+[0.7.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.6.0...lcov-v0.7.0
+[0.6.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.5.0...lcov-v0.6.0
+[0.5.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.4.2...lcov-v0.5.0
+[0.4.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.4.1...lcov-v0.4.2
+[0.4.1]: https://github.com/gifnksm/lcov/compare/lcov-v0.4.0...lcov-v0.4.1
+[0.4.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.3.0...lcov-v0.4.0
+[0.3.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.2.0...lcov-v0.3.0
+[0.2.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.1.2...lcov-v0.2.0
+[0.1.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.1.1...lcov-v0.1.2
+[0.1.1]: https://github.com/gifnksm/lcov/compare/lcov-v0.1.0...lcov-v0.1.1
+[0.1.0]: https://github.com/gifnksm/lcov/commits/lcov-v0.1.0
+
+[#246]: https://github.com/gifnksm/lcov/pull/246
+[#31]: https://github.com/gifnksm/lcov/issues/31
