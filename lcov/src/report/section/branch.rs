@@ -43,8 +43,8 @@ impl Merge for Value {
     }
 
     fn merge_lossy(&mut self, other: Self) {
-        if let Value { taken: Some(taken) } = other {
-            self.taken = Some(self.taken.unwrap_or(0) + taken);
+        if let Some(taken) = other.taken {
+            self.taken = Some(u64::saturating_add(self.taken.unwrap_or(0), taken));
         }
     }
 }

@@ -52,7 +52,7 @@ impl Merge for Value {
         if other.checksum.is_some() {
             self.checksum = other.checksum;
         }
-        self.count += other.count;
+        self.count = u64::saturating_add(self.count, other.count);
     }
 }
 
