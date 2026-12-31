@@ -1,5 +1,7 @@
 //! Utility commands to operate and analyze LCOV trace file at blazingly fast.
 
+mod support;
+
 use std::{
     path::{Path, PathBuf},
     process,
@@ -17,9 +19,11 @@ struct Opt {
     #[arg(long = "remap-path-prefix", value_name = "FROM=TO")]
     remap_path_prefix: Vec<PrefixMap>,
 
-    /// Remap source file path using regex, format: REGEX=REPLACEMENT (can repeat).
-    /// Supports capture groups: $1, $name, \1, \g<name>
-    #[arg(long = "remap-path-regex", value_name = "REGEX=REPLACEMENT")]
+    #[arg(
+        long = "remap-path-regex",
+        value_name = "REGEX=REPLACEMENT",
+        help = r"Remap source file path using regex, format: REGEX=REPLACEMENT (can repeat). Supports capture groups: $1, $name, \1, \g<name>"
+    )]
     remap_path_regex: Vec<RegexMap>,
 
     /// LCOV tracefiles to read and filter
@@ -182,6 +186,13 @@ fn normalize_replacement(src: &str) -> String {
 }
 
 fn main() {
+    if support::generate_docs::<Opt>(env!("CARGO_BIN_NAME")).unwrap_or_else(|error| {
+        eprintln!("{error}");
+        process::exit(1);
+    }) {
+        return;
+    }
+
     let opt = Opt::parse();
     if let Err(e) = run(&opt) {
         eprintln!("{e}");
@@ -217,7 +228,7 @@ mod tests {
         }];
         let regexes: Vec<RegexMap> = vec![];
         let out = remap_path(p, &prefixes, &regexes);
-        assert_eq!(out.to_string_lossy(), "/mnt/user/project/src/foo.c");
+        assert_eq!(out, Path::new("/mnt/user/project/src/foo.c"));
     }
 
     #[test]
@@ -230,7 +241,7 @@ mod tests {
         let re = RegexMap::from_str("^/data/(.+)=/src/$1").unwrap();
         let regexes = vec![re];
         let out = remap_path(p, &prefixes, &regexes);
-        assert_eq!(out.to_string_lossy(), "/src/user/project/src/foo.c");
+        assert_eq!(out, Path::new("/src/user/project/src/foo.c"));
     }
 
     #[test]

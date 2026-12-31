@@ -1,6 +1,9 @@
 //! Tests source path remapping through the `lcov-filter` CLI.
 
-use std::{path::PathBuf, process::Command};
+use std::{
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_lcov-filter")
@@ -33,10 +36,15 @@ fn remap_path_prefix_basic() {
         report.to_str().unwrap(),
     ]);
 
-    assert!(out.contains("SF:/mnt/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/div.c"));
-    assert!(out.contains("SF:/mnt/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/fizzbuzz.c"));
-    assert!(out.contains("SF:/mnt/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/main.c"));
-    assert!(out.contains("SF:/mnt/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/mul.c"));
+    for file in ["div.c", "fizzbuzz.c", "main.c", "mul.c"] {
+        let expected =
+            Path::new("/mnt/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src").join(file);
+        assert!(
+            out.lines()
+                .filter_map(|line| line.strip_prefix("SF:"))
+                .any(|path| Path::new(path) == expected)
+        );
+    }
     assert!(!out.contains("SF:/home/nksm/"));
 }
 

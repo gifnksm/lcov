@@ -1,39 +1,33 @@
 //! LCOV tracefile parser/merger/filter in pure Rust.
 //!
-//! [LCOV] is a graphical front-end for coverage testing tool [gcov].
-//! It collects gcov data for multiple source files and stores them into the file called as "tracefile".
+//! [LCOV] is a graphical front-end for coverage testing tool [gcov]. It collects
+//! gcov data for multiple source files and stores them into the file called as
+//! "tracefile".
 //!
-//! The purpose of this crate is to operate the LCOV tracefile faster than [the original LCOV Perl
-//! implementation][LCOV GitHub].
-//!
-//! # Usage
-//!
-//! Add this to your `Cargo.toml`:
-//!
-//! ```toml
-//! [dependencies]
-//! lcov = "0.8.2"
-//! ```
+//! The purpose of this crate is to operate the LCOV tracefile faster than
+//! [the original LCOV Perl implementation][LCOV GitHub].
 //!
 //! # Performance
 //!
 //! See [the README of `lcov-util`][readme-lcov-util].
 //!
-//! # Data structure
+//! # Data Structure
 //!
-//! In this crate, the data structure corresponding to each line of the LCOV tracefile is called
-//! "LCOV record" and is represented as [`Record`].
-//! Each line of the LCOV tracefile is composed of a string representing a kind of the record,
-//! a colon, a comma-separated field list:
+//! In this crate, the data structure corresponding to each line of the LCOV
+//! tracefile is called "LCOV record" and is represented as [`Record`]. Each line of
+//! the LCOV tracefile is composed of a string representing a kind of the record, a
+//! colon, a comma-separated field list:
 //!
 //! ```lcov
 //! <KIND>:<field#0>,<field#1>,...<field#N>
 //! ```
 //!
 //! LCOV record kind is represented as a variant of [`Record`] or [`RecordKind`].
-//! Each fields of an LCOV record are represented as fields of a struct-like variant of [`Record`].
+//! Each field of an LCOV record corresponds to a field in a struct-like variant of
+//! [`Record`].
 //!
-//! For details of the LCOV tracefile syntax, see [the manpage of geninfo][geninfo(1)].
+//! For details of the LCOV tracefile syntax, see
+//! [the manpage of geninfo][geninfo(1)].
 //!
 //! # Examples
 //!
@@ -43,7 +37,7 @@
 //! # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
 //! use lcov::{Record, RecordKind, Reader};
 //!
-//! // `Reader` is an iterator that iterates over `Result<lcov::Record, E>` read from the input buffer.
+//! // Reader yields records or read and parse errors.
 //! let mut reader = Reader::open_file("tests/fixtures/report.info")?;
 //!
 //! // Collect the read records into a vector.
@@ -139,11 +133,9 @@
 //! [gcov]: http://gcc.gnu.org/onlinedocs/gcc/Gcov.html
 //! [LCOV GitHub]: https://github.com/linux-test-project/lcov
 //! [geninfo(1)]: http://ltp.sourceforge.net/coverage/lcov/geninfo.1.php
-//! [readme-lcov-util]: https://github.com/gifnksm/lcov/README.md
-//! [`Record`]: enum.Record.html
-//! [`RecordKind`]: enum.RecordKind.html
+//! [readme-lcov-util]: https://github.com/gifnksm/lcov/blob/main/README.md
 
-#![doc(html_root_url = "https://docs.rs/lcov/0.8.2")]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 pub use reader::Reader;
 pub use record::{Record, RecordKind};

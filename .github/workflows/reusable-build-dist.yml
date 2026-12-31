@@ -1,0 +1,123 @@
+name: "[Reusable] Build (dist)"
+
+on:
+  workflow_call:
+    inputs:
+      rust-toolchain:
+        description: "Rust version to use"
+        required: true
+        type: string
+      dist-config:
+        description: "Path to the distribution JSON file"
+        required: true
+        type: string
+      dist-version:
+        description: "Version to use in the archive name"
+        type: string
+        default: ""
+    outputs:
+      enabled:
+        description: "Whether the distribution config enables building archives"
+        value: ${{ jobs.check-dist-config.outputs.enabled }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  MISE_CARGO_BINSTALL_ONLY: true
+  MISE_LOCKED: true
+
+jobs:
+  check-dist-config:
+    name: Check distribution config
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          DIST_CONFIG: ${{ inputs.dist-config }}
+        run: |
+          enabled="$(./scripts/print-dist-config-enabled "${DIST_CONFIG}")"
+          echo "enabled=${enabled}" >> "${GITHUB_OUTPUT}"
+        shell: bash
+
+  build-dist:
+    name: Build
+    needs: check-dist-config
+    if: ${{ needs.check-dist-config.outputs.enabled == 'true' }}
+    runs-on: ${{ matrix.job.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        job:
+          - os: ubuntu-26.04
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-26.04
+            target: x86_64-unknown-linux-musl
+          - os: ubuntu-26.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: ubuntu-26.04-arm
+            target: aarch64-unknown-linux-musl
+          - os: macos-26
+            target: aarch64-apple-darwin
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: ${{ inputs.rust-toolchain }}
+          targets: ${{ matrix.job.target }}
+      - uses: jdx/mise-action@v5.7.1
+        with:
+          github_token: ${{ github.token }}
+          persist_github_token: true
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: ${{ matrix.job.target }}
+      - name: Install modern bash on macOS
+        if: ${{ startsWith(matrix.job.os, 'macos') }}
+        run: |
+          brew install bash
+          echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+        shell: bash
+      - name: Build
+        id: build
+        run: |
+          args=("${DIST_CONFIG}" --target "${TARGET}")
+          if [[ -n "${DIST_VERSION}" ]]; then
+            args+=(--version "${DIST_VERSION}")
+          fi
+          archive="$(mise run build:dist "${args[@]}")"
+          if [[ ! -s "${archive}" ]]; then
+            echo "Missing distribution archive: ${archive}" >&2
+            exit 1
+          fi
+          name="${DIST_CONFIG##*/}"
+          {
+            echo "name=${name%.json}"
+            echo "archive=${archive}"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          DIST_CONFIG: ${{ inputs.dist-config }}
+          DIST_VERSION: ${{ inputs.dist-version }}
+          TARGET: ${{ matrix.job.target }}
+        shell: bash
+      - name: Upload binaries as artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: artifact-${{ steps.build.outputs.name }}-${{ matrix.job.target }}
+          path: ${{ steps.build.outputs.archive }}
+          if-no-files-found: error

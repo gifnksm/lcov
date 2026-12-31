@@ -1,4 +1,5 @@
-//! A [`Section`] filter that extracts only the records related to the specified line numbers.
+//! A [`Section`] filter that extracts only the records related to the specified
+//! line numbers.
 //!
 //! See [`LineNum`] documentation for more.
 //!
@@ -13,9 +14,11 @@ use std::{
 use super::FilterMap;
 use crate::report::section;
 
-/// A [`Section`] filter that extracts only the records related to the specified line numbers.
+/// A [`Section`] filter that extracts only the records related to the specified
+/// line numbers.
 ///
-/// This filter is useful for measuring the coverage of the part changed by a specific commit.
+/// This filter is useful for measuring the coverage of the part changed by a
+/// specific commit.
 ///
 /// # Examples
 ///
@@ -97,6 +100,7 @@ impl LineNum {
     }
 
     /// Applies the filter to `section`.
+    ///
     /// # Examples
     ///
     /// ```rust

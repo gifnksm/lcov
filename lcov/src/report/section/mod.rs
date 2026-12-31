@@ -30,7 +30,7 @@ pub struct Key {
 
 /// A value of a coverage information about a source file.
 ///
-/// This struct is  used as a value of [`Sections`].
+/// This struct is used as a value of [`Sections`].
 ///
 /// [`Sections`]: ./type.Sections.html
 #[derive(Debug, Clone, Default, Eq, PartialEq)]

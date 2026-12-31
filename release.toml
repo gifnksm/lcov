@@ -1,0 +1,3 @@
+# The tag-triggered GitHub Actions workflow publishes to crates.io.
+publish = false
+pre-release-hook = ["mise", "run", "pre-release"]

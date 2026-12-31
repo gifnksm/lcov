@@ -39,6 +39,7 @@ pub trait FilterMap {
     ///     }
     /// });
     /// assert_eq!(v, &[1, 2, 15]);
+    /// ```
     fn filter_map<F>(&mut self, f: F)
     where
         F: FnMut(Self::Item) -> Option<Self::Item>;

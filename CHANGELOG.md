@@ -12,10 +12,15 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Added
+
+* Build precompiled CLI archives with shell completions and man pages for GitHub Releases.
+
 ### Changed
 
+* Run the template CI and use crates.io Trusted Publishing for releases.
 * Rename the default branch from `master` to `main` and update the coverage
-  badges, release instructions, and RPM source archive name.
+  badges and release instructions.
 
 ### Fixed
 
@@ -28,6 +33,10 @@ The format is based on [Keep a Changelog], and this project adheres to
   multiple `FNDA` records for the same function within a tracefile section.
 * Cap function, branch, and line coverage totals and hit counts at `u32::MAX`
   when `lcov-merge` or `lcov-filter` writes a report.
+
+### Removed
+
+* Remove the unmaintained Arch Linux PKGBUILD and RPM packaging files.
 
 ## [0.2.2] - 2026-03-22
 

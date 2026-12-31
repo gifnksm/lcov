@@ -1,0 +1,76 @@
+name: Audit
+
+on:
+  schedule:
+    # Runs at 00:00 UTC everyday
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: audit-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  MISE_CARGO_BINSTALL_ONLY: true
+  MISE_LOCKED: true
+
+jobs:
+  default-branch:
+    name: Audit Default Branch
+    uses: $/.github/workflows/reusable-audit.yml
+    with:
+      rust-toolchain: stable
+
+  get-release-audit-matrix:
+    name: Get release audit matrix
+    outputs:
+      matrix: ${{ steps.get-matrix.outputs.matrix }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+      - name: Get release audit matrix
+        id: get-matrix
+        run: |
+          matrix="$(./scripts/print-release-audit-matrix)"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+  released-crates:
+    name: Audit ${{ matrix.package }} ${{ matrix.version }} (${{ matrix.mode }})
+    if: ${{ fromJSON(needs.get-release-audit-matrix.outputs.matrix).include[0] != null }}
+    needs: get-release-audit-matrix
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.get-release-audit-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+      - uses: jdx/mise-action@v5.7.1
+        with:
+          github_token: ${{ github.token }}
+          persist_github_token: true
+      - name: Audit released crate
+        env:
+          PACKAGE_NAME: ${{ matrix.package }}
+          RELEASED_VERSION: ${{ matrix.version }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          mise run audit:release -- "${PACKAGE_NAME}" "${RELEASED_VERSION}" "${MODE}"
+        shell: bash
