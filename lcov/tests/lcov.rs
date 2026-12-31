@@ -8,8 +8,8 @@ use std::{
 
 use indoc::{formatdoc, indoc};
 use lcov::{
-    filter::{FilterMap, LineNum},
     Reader, Record, Report,
+    filter::{FilterMap, LineNum},
 };
 
 const FIXTURE_DIR: &str = "./tests/fixtures";

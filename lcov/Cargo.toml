@@ -1,7 +1,7 @@
 [package]
 name = "lcov"
 version = "0.8.2"
-edition = "2021"
+edition = "2024"
 rust-version = "1.85.0"
 description = "LCOV tracefile parser/merger/filter in pure Rust."
 readme = "README.md"

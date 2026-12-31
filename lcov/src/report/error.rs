@@ -13,7 +13,7 @@ pub enum ParseError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::{report::ParseError, Reader, Report};
+    /// use lcov::{Reader, Report, report::ParseError};
     /// assert_matches!(
     ///     Report::from_reader(Reader::new("FOO:1,2,3".as_bytes())),
     ///     Err(ParseError::Read(_))
@@ -32,7 +32,7 @@ pub enum ParseError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::{report::ParseError, Reader, RecordKind, Report};
+    /// use lcov::{Reader, RecordKind, Report, report::ParseError};
     /// let input = "\
     /// TN:test_name
     /// SF:/usr/include/stdio.h
@@ -64,7 +64,7 @@ pub enum ParseError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::{report::ParseError, Reader, Report};
+    /// use lcov::{Reader, Report, report::ParseError};
     /// let input = "\
     /// TN:test_name
     /// SF:/usr/include/stdio.h
@@ -91,7 +91,7 @@ pub enum MergeError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use lcov::{report::MergeError, Reader, Report};
+    /// use lcov::{Reader, Report, report::MergeError};
     /// let input1 = "\
     /// TN:test_name
     /// SF:foo.c
@@ -128,7 +128,7 @@ pub enum MergeError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use lcov::{report::MergeError, Reader, Report};
+    /// use lcov::{Reader, Report, report::MergeError};
     /// let input1 = "\
     /// TN:test_name
     /// SF:foo.c

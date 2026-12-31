@@ -4,14 +4,14 @@
 //!
 //! [`Report`]: struct.Report.html
 use std::{
-    collections::{btree_map::Entry, BTreeMap},
+    collections::{BTreeMap, btree_map::Entry},
     fmt,
     path::Path,
 };
 
 pub use self::error::{MergeError, ParseError};
 use self::{parser::Parser, section::Sections};
-use super::{reader::Error as ReadError, Reader, Record, RecordKind};
+use super::{Reader, Record, RecordKind, reader::Error as ReadError};
 
 #[macro_use]
 mod parser;

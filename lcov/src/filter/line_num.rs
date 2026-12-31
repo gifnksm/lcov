@@ -5,7 +5,7 @@
 //! [`Section`]: ../../report/section/index.html
 //! [`LineNum`]: struct.LineNum.html
 use std::{
-    collections::{btree_map::Entry, BTreeMap, Bound},
+    collections::{BTreeMap, Bound, btree_map::Entry},
     iter::{self, Extend, FromIterator},
     mem, ops,
 };
@@ -23,8 +23,8 @@ use crate::report::section;
 /// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
 ///
 /// use lcov::{
-///     filter::{FilterMap, LineNum},
 ///     Report,
+///     filter::{FilterMap, LineNum},
 /// };
 ///
 /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
@@ -102,8 +102,8 @@ impl LineNum {
     /// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
     ///
     /// use lcov::{
-    ///     filter::{FilterMap, LineNum},
     ///     Report,
+    ///     filter::{FilterMap, LineNum},
     /// };
     ///
     /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
