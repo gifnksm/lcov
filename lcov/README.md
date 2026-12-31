@@ -112,8 +112,8 @@ Merging tracefiles:
 [gcov]: http://gcc.gnu.org/onlinedocs/gcc/Gcov.html
 [LCOV GitHub]: https://github.com/linux-test-project/lcov
 [readme-lcov-util]: https://github.com/gifnksm/lcov/blob/main/README.md
-[`Record`]: https://docs.rs/lcov/0.8.2/lcov/record/enum.Record.html "enum lcov::record::Record"
-[`RecordKind`]: https://docs.rs/lcov/0.8.2/lcov/record/enum.RecordKind.html "enum lcov::record::RecordKind"
+[`Record`]: https://docs.rs/lcov/0.8.3/lcov/record/enum.Record.html "enum lcov::record::Record"
+[`RecordKind`]: https://docs.rs/lcov/0.8.3/lcov/record/enum.RecordKind.html "enum lcov::record::RecordKind"
 [geninfo(1)]: http://ltp.sourceforge.net/coverage/lcov/geninfo.1.php
 
 ````rust

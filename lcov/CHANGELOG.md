@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+## [0.8.3] - 2026-12-31
+
 ### Changed
 
 * Synchronize the README with Cargo metadata and rustdoc using cargo-sync-rdme.
@@ -149,7 +151,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 * First release with LCOV tracefile parsing, merging, and line filtering.
 
 <!-- next-url -->
-[Unreleased]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.2...HEAD
+[Unreleased]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.3...HEAD
+[0.8.3]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.2...lcov-v0.8.3
 [0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
 [0.8.1]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.0...lcov-v0.8.1
 [0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0
