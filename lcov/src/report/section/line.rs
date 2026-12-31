@@ -57,16 +57,17 @@ impl Merge for Value {
 }
 
 pub(crate) fn into_records(lines: Lines) -> Box<dyn Iterator<Item = Record>> {
-    if lines.is_empty() {
-        return Box::new(iter::empty());
-    }
-
-    let found = lines.len() as u32;
     enum Line {
         Data((Key, Value)),
         Found,
         Hit(u32),
     }
+
+    if lines.is_empty() {
+        return Box::new(iter::empty());
+    }
+
+    let found = u32::try_from(lines.len()).unwrap_or(u32::MAX);
     let iter = lines
         .into_iter()
         .map(Line::Data)
@@ -76,12 +77,12 @@ pub(crate) fn into_records(lines: Lines) -> Box<dyn Iterator<Item = Record>> {
             match rec {
                 Line::Data((_, ref data)) => {
                     if data.count > 0 {
-                        *hit_count += 1
+                        *hit_count = u32::saturating_add(*hit_count, 1);
                     }
                 }
                 Line::Found => {}
                 Line::Hit(ref mut hit) => *hit = *hit_count,
-            };
+            }
             Some(rec)
         })
         .map(move |rec| match rec {

@@ -10,7 +10,10 @@ impl FromStr for RecordKind {
     type Err = ParseRecordKindError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        use RecordKind::*;
+        use RecordKind::{
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
+            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+        };
         let kind = match s {
             "TN" => TestName,
             "SF" => SourceFile,
@@ -147,7 +150,10 @@ impl FromStr for Record {
     type Err = ParseRecordError;
 
     fn from_str(mut s: &str) -> Result<Self, Self::Err> {
-        use Record::*;
+        use Record::{
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
+            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+        };
         use RecordKind as Kind;
 
         s = s.trim_end_matches::<&[_]>(&['\n', '\r']);

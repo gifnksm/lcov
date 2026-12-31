@@ -57,20 +57,21 @@ impl Merge for Value {
 }
 
 pub(crate) fn into_records(functions: Functions) -> Box<dyn Iterator<Item = Record>> {
-    if functions.is_empty() {
-        return Box::new(iter::empty());
-    }
-
-    let found = functions.len() as u32;
-    let mut functions = functions.into_iter().collect::<Vec<_>>();
-    functions.sort_by_key(|(_, data)| data.start_line);
-
     enum Func {
         Line(String, u32),
         Data(String, u64),
         Found,
         Hit(u32),
     }
+
+    if functions.is_empty() {
+        return Box::new(iter::empty());
+    }
+
+    let found = u32::try_from(functions.len()).unwrap_or(u32::MAX);
+    let mut functions = functions.into_iter().collect::<Vec<_>>();
+    functions.sort_by_key(|(_, data)| data.start_line);
+
     let line = functions.clone().into_iter().filter_map(|(key, data)| {
         data.start_line
             .map(|start_line| Func::Line(key.name, start_line))
@@ -84,7 +85,9 @@ pub(crate) fn into_records(functions: Functions) -> Box<dyn Iterator<Item = Reco
         .chain(iter::once(Func::Hit(0)))
         .scan(0, |hit_count, mut rec| {
             match rec {
-                Func::Data(_, ref mut count) if *count > 0 => *hit_count += 1,
+                Func::Data(_, count) if count > 0 => {
+                    *hit_count = u32::saturating_add(*hit_count, 1);
+                }
                 Func::Hit(ref mut hit) => *hit = *hit_count,
                 Func::Line(..) | Func::Data(..) | Func::Found => {}
             }

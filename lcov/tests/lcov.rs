@@ -1,7 +1,9 @@
+//! Tests LCOV parsing, report merging, and line filtering with tracefile fixtures.
+
 use std::{
     collections::HashMap,
-    fs::File,
-    io::{self, BufRead, BufReader, Read, Write},
+    fs::{self, File},
+    io::{self, BufRead, BufReader, Write},
     iter::FromIterator,
     path::{Path, PathBuf},
 };
@@ -53,9 +55,7 @@ fn is_identical_parse() {
 fn is_identical_reader() {
     fn execute() -> Result<(), Error> {
         for entry in glob::glob(FIXTURE_GLOB)? {
-            let mut file = File::open(entry?)?;
-            let mut input = String::new();
-            file.read_to_string(&mut input)?;
+            let input = fs::read_to_string(entry?)?;
             let reader = Reader::new(BufReader::new(input.as_bytes()));
 
             let mut output = vec![];
@@ -91,14 +91,59 @@ fn is_identical_report() {
 }
 
 #[test]
+fn report_recomputes_coverage_totals() {
+    let input = indoc! {"
+        SF:example.c
+        FNDA:1,first
+        FNDA:2,second
+        FNDA:0,third
+        BRDA:1,0,0,1
+        BRDA:1,0,1,2
+        BRDA:1,0,2,0
+        BRDA:1,0,3,-
+        DA:1,1
+        DA:2,2
+        DA:3,0
+        FNH:0
+        BRH:0
+        LH:0
+        end_of_record
+    "};
+    let report = Report::from_reader(Reader::new(input.as_bytes())).unwrap();
+    let totals = report
+        .into_records()
+        .filter(|record| {
+            matches!(
+                record,
+                Record::FunctionsFound { .. }
+                    | Record::FunctionsHit { .. }
+                    | Record::BranchesFound { .. }
+                    | Record::BranchesHit { .. }
+                    | Record::LinesFound { .. }
+                    | Record::LinesHit { .. }
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        totals,
+        [
+            Record::FunctionsFound { found: 3 },
+            Record::FunctionsHit { hit: 2 },
+            Record::BranchesFound { found: 4 },
+            Record::BranchesHit { hit: 2 },
+            Record::LinesFound { found: 3 },
+            Record::LinesHit { hit: 2 },
+        ],
+    );
+}
+
+#[test]
 fn merge_report() {
     fn execute() -> Result<(), Error> {
         for merged_file in &["report_checksum.info", "report.info"] {
             let merged_file = PathBuf::from(merged_file);
-            let mut init_file = merged_file.clone();
-            init_file.set_extension("init.info");
-            let mut run_file = merged_file.clone();
-            run_file.set_extension("run.info");
+            let init_file = merged_file.with_extension("init.info");
+            let run_file = merged_file.with_extension("run.info");
 
             let merged = open_fixture(merged_file)?;
             let init = open_fixture(init_file)?;

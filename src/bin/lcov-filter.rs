@@ -1,15 +1,5 @@
 //! Utility commands to operate and analyze LCOV trace file at blazingly fast.
 
-#![warn(missing_copy_implementations)]
-#![warn(missing_debug_implementations)]
-#![warn(missing_docs)]
-#![warn(trivial_casts)]
-#![warn(trivial_numeric_casts)]
-#![warn(unused_extern_crates)]
-#![warn(unused_import_braces)]
-#![warn(unused_qualifications)]
-#![warn(unused_results)]
-
 use std::{
     path::{Path, PathBuf},
     process,
@@ -82,7 +72,7 @@ impl FromStr for RegexMap {
     }
 }
 
-fn run(opt: Opt) -> Result<(), Box<dyn std::error::Error>> {
+fn run(opt: &Opt) -> Result<(), Box<dyn std::error::Error>> {
     let mut report = Report::new();
 
     for path in &opt.files {
@@ -95,9 +85,9 @@ fn run(opt: Opt) -> Result<(), Box<dyn std::error::Error>> {
             lcov::Record::SourceFile { path } => {
                 let new_path = remap_path(&path, &opt.remap_path_prefix, &opt.remap_path_regex);
                 let rec2 = lcov::Record::SourceFile { path: new_path };
-                println!("{}", rec2);
+                println!("{rec2}");
             }
-            _ => println!("{}", rec),
+            _ => println!("{rec}"),
         }
     }
 
@@ -155,59 +145,46 @@ fn normalize_replacement(src: &str) -> String {
     let mut out = String::with_capacity(src.len());
     let mut it = src.chars().peekable();
     while let Some(c) = it.next() {
-        if c == '\\' {
-            match it.peek().copied() {
-                Some(d) if d.is_ascii_digit() => {
-                    let mut num = String::new();
-                    while let Some(d2) = it.peek().copied() {
-                        if d2.is_ascii_digit() {
-                            num.push(d2);
-                            let _ = it.next();
-                        } else {
-                            break;
-                        }
-                    }
-                    out.push('$');
-                    out.push_str(&num);
-                    continue;
-                }
-                Some('g') => {
-                    let _ = it.next();
-                    if it.peek() == Some(&'<') {
-                        let _ = it.next();
-                        let mut name = String::new();
-                        while let Some(ch) = it.peek().copied() {
-                            if ch == '>' {
-                                let _ = it.next();
-                                break;
-                            }
-                            name.push(ch);
-                            let _ = it.next();
-                        }
-                        out.push('$');
-                        out.push_str(&name);
-                        continue;
-                    } else {
-                        out.push('\\');
-                        out.push('g');
-                        continue;
-                    }
-                }
-                _ => {
-                    out.push('\\');
-                }
-            }
-        } else {
+        if c != '\\' {
             out.push(c);
+            continue;
         }
+        if let Some(d) = it.next_if(char::is_ascii_digit) {
+            let mut num = String::new();
+            num.push(d);
+            while let Some(d2) = it.next_if(char::is_ascii_digit) {
+                num.push(d2);
+            }
+            out.push('$');
+            out.push_str(&num);
+            continue;
+        }
+        if it.next_if_eq(&'g').is_some() {
+            if it.next_if_eq(&'<').is_some() {
+                let mut name = String::new();
+                for ch in it.by_ref() {
+                    if ch == '>' {
+                        break;
+                    }
+                    name.push(ch);
+                }
+                out.push('$');
+                out.push_str(&name);
+                continue;
+            }
+            out.push('\\');
+            out.push('g');
+            continue;
+        }
+        out.push('\\');
     }
     out
 }
 
 fn main() {
     let opt = Opt::parse();
-    if let Err(e) = run(opt) {
-        eprintln!("{}", e);
+    if let Err(e) = run(&opt) {
+        eprintln!("{e}");
         process::exit(1);
     }
 }

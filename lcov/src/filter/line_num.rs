@@ -72,6 +72,7 @@ impl LineNum {
     ///
     /// let filter = LineNum::new();
     /// ```
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -184,25 +185,23 @@ impl LineNum {
         self.start2end
             .range((Bound::Unbounded, Bound::Included(range.end)))
             .next_back()
-            .map(|(&_start, &end)| end >= range.start)
-            .unwrap_or(false)
+            .is_some_and(|(&_start, &end)| end >= range.start)
     }
 
     fn normalize(&mut self) {
         let mut iter = mem::take(&mut self.start2end)
             .into_iter()
             .map(|(start, end)| Range::new(start, end));
-        let mut cur_range = match iter.next() {
-            Some(cur_range) => cur_range,
-            None => return,
+        let Some(mut cur_range) = iter.next() else {
+            return;
         };
         for range in iter {
             cur_range = cur_range.join(range).unwrap_or_else(|| {
-                let _ = self.start2end.insert(cur_range.start, cur_range.end);
+                self.start2end.insert(cur_range.start, cur_range.end);
                 range
             });
         }
-        let _ = self.start2end.insert(cur_range.start, cur_range.end);
+        self.start2end.insert(cur_range.start, cur_range.end);
 
         debug_assert!(self.start2end.iter().all(|(s, e)| s <= e));
     }
@@ -231,11 +230,11 @@ where
     where
         T: IntoIterator<Item = R>,
     {
-        let iter = iter.into_iter().map(R::into).filter(Range::is_valid);
+        let iter = iter.into_iter().map(R::into).filter(|r| r.is_valid());
         for range in iter {
             match self.start2end.entry(range.start) {
                 Entry::Vacant(e) => {
-                    let _ = e.insert(range.end);
+                    e.insert(range.end);
                 }
                 Entry::Occupied(mut e) => {
                     let rend = e.get_mut();
@@ -284,6 +283,7 @@ impl Range {
     }
 
     /// Creates a range which contains one line.
+    #[must_use]
     pub fn from_line(line: u32) -> Self {
         Range {
             start: line,
@@ -291,7 +291,7 @@ impl Range {
         }
     }
 
-    fn is_valid(&self) -> bool {
+    fn is_valid(self) -> bool {
         self.start <= self.end
     }
 
@@ -341,7 +341,7 @@ mod tests {
     #[test]
     fn insert() {
         fn check(file: &LineNum, start2end: &[(u32, u32)]) {
-            assert_eq!(file.start2end, start2end.iter().cloned().collect());
+            assert_eq!(file.start2end, start2end.iter().copied().collect());
         }
 
         let mut file = LineNum::default();
@@ -364,7 +364,10 @@ mod tests {
             let mut file = LineNum::default();
             for (i, &f) in map.iter().enumerate() {
                 if f {
-                    file.insert(Range::new(i as u32, i as u32));
+                    file.insert(Range::new(
+                        u32::try_from(i).unwrap(),
+                        u32::try_from(i).unwrap(),
+                    ));
                 }
             }
             file.normalize();

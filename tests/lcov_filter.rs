@@ -1,3 +1,5 @@
+//! Tests source path remapping through the `lcov-filter` CLI.
+
 use std::{path::PathBuf, process::Command};
 
 fn bin() -> &'static str {

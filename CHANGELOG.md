@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog], and this project adheres to
   `lcov-filter` merges tracefiles. ([#247])
 * Cap function execution counts at `u64::MAX` when either command reads
   multiple `FNDA` records for the same function within a tracefile section.
+* Cap function, branch, and line coverage totals and hit counts at `u32::MAX`
+  when `lcov-merge` or `lcov-filter` writes a report.
 
 ## [0.2.2] - 2026-03-22
 

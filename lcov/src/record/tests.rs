@@ -2,15 +2,15 @@ use super::{Record, Record::*};
 
 fn check_parse_ok(s: &str, rec: &Record) {
     assert_eq!(s.parse::<Record>().unwrap(), *rec);
-    assert_eq!(format!("{}\n", s).parse::<Record>().unwrap(), *rec);
-    assert_eq!(format!("{}\r\n", s).parse::<Record>().unwrap(), *rec);
+    assert_eq!(format!("{s}\n").parse::<Record>().unwrap(), *rec);
+    assert_eq!(format!("{s}\r\n").parse::<Record>().unwrap(), *rec);
     assert_eq!(rec.to_string(), s);
 }
 
 #[test]
 fn test_name() {
     fn check_ok(s: &str) {
-        check_parse_ok(&format!("TN:{}", s), &TestName { name: s.into() });
+        check_parse_ok(&format!("TN:{s}"), &TestName { name: s.into() });
     }
     check_ok("foo");
     check_ok("foo:bar");
@@ -20,7 +20,7 @@ fn test_name() {
 #[test]
 fn source_file() {
     fn check_ok(s: &str) {
-        check_parse_ok(&format!("SF:{}", s), &SourceFile { path: s.into() })
+        check_parse_ok(&format!("SF:{s}"), &SourceFile { path: s.into() });
     }
     check_ok("/foo/bar/baz");
     check_ok("C:/foo/bar/baz");
@@ -31,12 +31,12 @@ fn source_file() {
 fn function_name() {
     fn check_ok(name: &str, line: u32) {
         check_parse_ok(
-            &format!("FN:{},{}", line, name),
+            &format!("FN:{line},{name}"),
             &FunctionName {
                 name: name.into(),
                 start_line: line,
             },
-        )
+        );
     }
     check_ok("hogehoge", 3);
     check_ok("3,5", 1);
@@ -46,7 +46,7 @@ fn function_name() {
 fn function_data() {
     fn check_ok(name: &str, count: u64) {
         check_parse_ok(
-            &format!("FNDA:{},{}", count, name),
+            &format!("FNDA:{count},{name}"),
             &FunctionData {
                 name: name.into(),
                 count,
@@ -60,8 +60,8 @@ fn function_data() {
 #[test]
 fn functions_found_hit() {
     fn check_ok(n: u32) {
-        check_parse_ok(&format!("FNF:{}", n), &FunctionsFound { found: n });
-        check_parse_ok(&format!("FNH:{}", n), &FunctionsHit { hit: n });
+        check_parse_ok(&format!("FNF:{n}"), &FunctionsFound { found: n });
+        check_parse_ok(&format!("FNH:{n}"), &FunctionsHit { hit: n });
     }
     check_ok(0);
     check_ok(100);
@@ -72,9 +72,9 @@ fn functions_found_hit() {
 fn branch_data() {
     fn check_ok(line: u32, block: u32, branch: u32, taken: Option<u64>) {
         let s = if let Some(taken) = taken {
-            format!("BRDA:{},{},{},{}", line, block, branch, taken)
+            format!("BRDA:{line},{block},{branch},{taken}")
         } else {
-            format!("BRDA:{},{},{},-", line, block, branch)
+            format!("BRDA:{line},{block},{branch},-")
         };
         check_parse_ok(
             &s,
@@ -93,8 +93,8 @@ fn branch_data() {
 #[test]
 fn branches_found_hit() {
     fn check_ok(n: u32) {
-        check_parse_ok(&format!("BRF:{}", n), &BranchesFound { found: n });
-        check_parse_ok(&format!("BRH:{}", n), &BranchesHit { hit: n });
+        check_parse_ok(&format!("BRF:{n}"), &BranchesFound { found: n });
+        check_parse_ok(&format!("BRH:{n}"), &BranchesHit { hit: n });
     }
     check_ok(0);
     check_ok(100);
@@ -105,9 +105,9 @@ fn branches_found_hit() {
 fn line_data() {
     fn check_ok(line: u32, count: u64, checksum: Option<String>) {
         let s = if let Some(ref checksum) = checksum {
-            format!("DA:{},{},{}", line, count, checksum)
+            format!("DA:{line},{count},{checksum}")
         } else {
-            format!("DA:{},{}", line, count)
+            format!("DA:{line},{count}")
         };
         check_parse_ok(
             &s,
@@ -126,8 +126,8 @@ fn line_data() {
 #[test]
 fn lines_found_hit() {
     fn check_ok(n: u32) {
-        check_parse_ok(&format!("LF:{}", n), &LinesFound { found: n });
-        check_parse_ok(&format!("LH:{}", n), &LinesHit { hit: n });
+        check_parse_ok(&format!("LF:{n}"), &LinesFound { found: n });
+        check_parse_ok(&format!("LH:{n}"), &LinesHit { hit: n });
     }
     check_ok(0);
     check_ok(100);
