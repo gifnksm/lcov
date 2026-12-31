@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "archive-name": "lcov-util",
+  "dist-packages": [{ "name": "lcov-util", "build-args": [] }],
+  "include": ["README.md", "LICENSE-APACHE", "LICENSE-MIT"],
+  "post-build": ["./scripts/dist-post-build"]
+}

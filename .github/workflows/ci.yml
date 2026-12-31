@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  MISE_CARGO_BINSTALL_ONLY: true
+  MISE_LOCKED: true
+
+jobs:
+  get-dist-configs:
+    name: Get distribution configs
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      configs: ${{ steps.list.outputs.configs }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          configs="$(./scripts/print-dist-configs)"
+          if [[ "${configs}" == '[]' ]]; then
+            echo "No distribution configs found in .config/dist" >&2
+            exit 1
+          fi
+          echo "configs=${configs}" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+  build-dist:
+    name: Build (dist)
+    needs: get-dist-configs
+    strategy:
+      fail-fast: false
+      matrix:
+        dist-config: ${{ fromJSON(needs.get-dist-configs.outputs.configs) }}
+    uses: $/.github/workflows/reusable-build-dist.yml
+    with:
+      rust-toolchain: stable
+      dist-config: ${{ matrix.dist-config }}
+
+  check-rust:
+    name: Check (rust)
+    uses: $/.github/workflows/reusable-check-rust.yml
+    with:
+      rust-toolchain: stable
+
+  check-misc:
+    name: Check (misc)
+    uses: $/.github/workflows/reusable-check-misc.yml
+    with:
+      rust-toolchain: stable
+
+  lint-rust:
+    name: Lint (rust)
+    uses: $/.github/workflows/reusable-lint-rust.yml
+    with:
+      rust-toolchain: stable
+
+  lint-misc:
+    name: Lint (misc)
+    uses: $/.github/workflows/reusable-lint-misc.yml
+    with:
+      rust-toolchain: stable
+
+  test-rust:
+    name: Test (rust)
+    permissions:
+      contents: read
+    uses: $/.github/workflows/reusable-test-rust.yml
+    with:
+      rust-toolchain: stable
+
+  coverage-rust:
+    name: Coverage (rust)
+    permissions:
+      contents: read
+      id-token: write # Required for codecov-action to upload coverage reports
+    uses: $/.github/workflows/reusable-coverage-rust.yml
+    with:
+      rust-toolchain: stable
+
+  audit:
+    name: Audit
+    uses: $/.github/workflows/reusable-audit.yml
+    with:
+      rust-toolchain: stable
+
+  ci-complete:
+    name: ci-complete
+    if: ${{ always() }}
+    needs:
+      - get-dist-configs
+      - build-dist
+      - check-rust
+      - check-misc
+      - lint-rust
+      - lint-misc
+      - test-rust
+      - coverage-rust
+      - audit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: CI complete
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            to_entries
+            | map(select(.key != "audit"))
+            | all(.value.result == "success")
+          ' <<< "$NEEDS"
+        shell: bash

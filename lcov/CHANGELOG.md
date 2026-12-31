@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Changed
+
+* Synchronize the README with Cargo metadata and rustdoc using cargo-sync-rdme.
+
 ### Fixed
 
 * Skip blank and whitespace-only lines in `Reader` while preserving physical

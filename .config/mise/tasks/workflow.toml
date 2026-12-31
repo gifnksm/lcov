@@ -1,0 +1,12 @@
+["lint:workflow"]
+description = "Lint GitHub Actions workflow files"
+quiet = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${GITHUB_ACTIONS:-}" == 'true' ]]; then
+  echo "::add-matcher::.github/arbitre-matcher.json"
+fi
+set -x
+arbitre --online
+'''

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Print the latest stable version of a crate.
+# Exit with status 2 if the crate does not exist or has no stable release.
+# Other failures, such as network or API errors, are treated as errors.
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 <package>" >&2
+    exit 1
+fi
+
+package_name="$1"
+
+user_agent="print-latest-version (https://github.com/gifnksm/lcov)"
+
+response_file="$(mktemp)"
+trap 'rm -f -- "${response_file}"' EXIT
+
+# Capture the HTTP status separately to distinguish unpublished crates
+# (404) from API failures.
+status="$(curl -sSL --retry 3 \
+    -A "${user_agent}" \
+    -o "$response_file" \
+    -w '%{http_code}' \
+    "https://crates.io/api/v1/crates/${package_name}")" || exit 1
+case "${status}" in
+200)
+    version="$(jq -er '
+        .crate
+        | if has("max_stable_version") then
+            .max_stable_version
+        else
+            error("missing max_stable_version in crates.io response")
+        end
+        | if . == null then
+            "null"
+        elif type == "string" and length > 0 then
+            .
+        else
+            error("invalid max_stable_version in crates.io response")
+        end
+    ' "${response_file}")" || exit 1
+    if [[ "${version}" == "null" ]]; then
+        exit 2
+    fi
+    printf '%s\n' "${version}"
+    ;;
+404)
+    exit 2
+    ;;
+*)
+    echo "crates.io API returned HTTP ${status}" >&2
+    exit 1
+    ;;
+esac

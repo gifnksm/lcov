@@ -71,8 +71,9 @@ impl Report {
     /// # Errors
     ///
     /// Returns [`ParseError::Read`] if the reader yields an error,
-    /// [`ParseError::UnexpectedRecord`] if a test name appears before the current section
-    /// ends, or [`ParseError::UnexpectedEof`] if the input ends inside a section.
+    /// [`ParseError::UnexpectedRecord`] if a test name appears before the current
+    /// section ends, or [`ParseError::UnexpectedEof`] if the input ends inside a
+    /// section.
     ///
     /// # Examples
     ///
@@ -112,8 +113,8 @@ impl Report {
     ///
     /// # Errors
     ///
-    /// Returns [`ParseError::Read`] if the file cannot be opened. Once the file is open,
-    /// returns the same errors as [`Self::from_reader`].
+    /// Returns [`ParseError::Read`] if the file cannot be opened. Once the file is
+    /// open, returns the same errors as [`Self::from_reader`].
     ///
     /// # Examples
     ///
@@ -140,10 +141,10 @@ impl Report {
     ///
     /// # Errors
     ///
-    /// Returns [`MergeError::UnmatchedFunctionLine`] if two entries for the same function
-    /// provide different start lines, or [`MergeError::UnmatchedChecksum`] if two entries
-    /// for the same line provide different checksums. On error, `self` may already contain
-    /// changes from the merge.
+    /// Returns [`MergeError::UnmatchedFunctionLine`] if two entries for the same
+    /// function provide different start lines, or [`MergeError::UnmatchedChecksum`] if
+    /// two entries for the same line provide different checksums. On error, `self` may
+    /// already contain changes from the merge.
     ///
     /// # Examples
     ///
@@ -179,7 +180,7 @@ impl Report {
         self.sections.merge_lossy(other.sections);
     }
 
-    /// Creates an iterator which iterates over [LCOV section].
+    /// Creates an iterator over the report’s [LCOV records][Record].
     ///
     /// # Examples
     ///
@@ -196,8 +197,6 @@ impl Report {
     /// # }
     /// # fn main() {}
     /// ```
-    ///
-    /// [LCOV records]: enum.Record.html
     #[must_use]
     pub fn into_records(self) -> IntoRecords {
         IntoRecords {
@@ -206,12 +205,11 @@ impl Report {
     }
 }
 
-/// An iterator which iterates [LCOV records].
+/// An iterator over [LCOV records][Record].
 ///
-/// This `struct` is created by the [`into_records`] methods on [`Report`].
-/// See its documentation for more.
+/// This `struct` is created by the [`into_records`] methods on [`Report`]. See its
+/// documentation for more.
 ///
-/// [`LCOV records`]: ../struct.Record.html
 /// [`into_records`]: struct.Report.html#method.into_records
 /// [`Report`]: struct.Report.html
 pub struct IntoRecords {

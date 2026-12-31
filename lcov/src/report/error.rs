@@ -25,7 +25,8 @@ pub enum ParseError {
 
     /// An error indicating that unexpected kind of record is read.
     ///
-    /// This error occurs when the LCOV tracefile (or underlying reader) contains invalid record sequence.
+    /// This error occurs when the LCOV tracefile (or underlying reader) contains
+    /// invalid record sequence.
     ///
     /// # Examples
     ///
@@ -57,7 +58,8 @@ pub enum ParseError {
 
     /// An error indicating that unexpected "end of file".
     ///
-    /// This error occurs when the LCOV tracefile (or underlying reader) contains invalid record sequence.
+    /// This error occurs when the LCOV tracefile (or underlying reader) contains
+    /// invalid record sequence.
     ///
     /// # Examples
     ///

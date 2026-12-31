@@ -3,7 +3,8 @@
 //! The [`Reader`] structure reads LCOV records from arbitrary buffered reader.
 //! Blank lines are ignored.
 //!
-//! If you want to create a reader which reads am LCOV tracefile, you can use [`open_file`] function.
+//! If you want to create a reader which reads an LCOV tracefile, you can use
+//! [`open_file`] function.
 //!
 //! [LCOV records]: ../enum.Record.html
 //! [`Reader`]: struct.Reader.html
@@ -66,8 +67,8 @@ impl Reader<BufReader<File>> {
     ///
     /// # Errors
     ///
-    /// Returns an I/O error if the file at `path` cannot be opened.
-    /// Errors encountered while reading or parsing records are yielded by the iterator.
+    /// Returns an I/O error if the file at `path` cannot be opened. Errors encountered
+    /// while reading or parsing records are yielded by the iterator.
     ///
     /// # Example
     ///

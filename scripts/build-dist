@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+DIST_DIR="target/dist"
+
+die() {
+    echo "error: $*" >&2
+    exit 1
+}
+
+require_file() {
+    local path="$1"
+    local description="$2"
+
+    if [[ ! -f "${path}" ]]; then
+        die "missing ${description}: ${path}"
+    fi
+    if [[ ! -s "${path}" ]]; then
+        die "${description} is empty: ${path}"
+    fi
+}
+
+validate_dist_config() {
+    local config="$1"
+
+    jq -eb '
+        def strings:
+            type == "array" and all(.[]; type == "string" and (explode | index(0) == null));
+
+        def dist_package:
+            type == "object"
+            and keys == ["build-args", "name"]
+            and (.name | type == "string" and length > 0)
+            and (.["build-args"] | strings);
+
+        keys == ["archive-name", "dist-packages", "enabled", "include", "post-build"]
+        and (.["archive-name"] | type == "string" and test("^[a-zA-Z0-9_-]+$"))
+        and (.include | strings)
+        and (.["dist-packages"] | type == "array" and length > 0 and all(.[]; dist_package)
+            and (map(.name) | unique | length) == length)
+        and (.["post-build"] | strings and (. == [] or .[0] != ""))
+    ' "${config}" >/dev/null || die "invalid distribution config: ${config}"
+}
+
+find_workspace_package() {
+    local package="$1"
+
+    jq -ecb --arg name "${package}" '
+        first(.packages[] | select(.name == $name)) // error("unknown workspace package: " + $name)
+    '
+}
+
+shell_path() {
+    # Keep Cargo's native paths for Cargo commands. Convert only for shell file operations.
+    case "$1" in
+    [A-Za-z]:[\\/]* | \\\\*) cygpath -u -- "$1" ;;
+    *) printf '%s\n' "$1" ;;
+    esac
+}
+
+copy_includes() {
+    local config="$1"
+    local staging_dir="$2"
+
+    local include
+    jq -jb '.include[] | ., "\u0000"' "${config}" >"${WORK_DIR}/includes"
+    while IFS= read -r -d '' include; do
+        case "${include}" in
+        "" | /* | [a-zA-Z]:* | *\\*) die "expected a workspace-relative include path: ${include}" ;;
+        esac
+        [[ "/${include}/" != */../* ]] || die "include path leaves the workspace: ${include}"
+        [[ -f "${include}" ]] || die "missing include file: ${include}"
+        mkdir -p -- "$(dirname -- "${staging_dir}/${include}")"
+        cp -- "${include}" "${staging_dir}/${include}"
+    done <"${WORK_DIR}/includes"
+}
+
+stage_package() {
+    local entry="$1"
+    local metadata="$2"
+    local target="$3"
+    local staging_dir="$4"
+    local package_count="$5"
+    shift 5
+
+    local package package_metadata bins
+    package="$(jq -erb '.name' <<<"${entry}")"
+    package_metadata="$(find_workspace_package "${package}" <<<"${metadata}")"
+    bins="$(jq -rb '.targets[] | select(.kind | index("bin")) | .name' <<<"${package_metadata}")"
+    [[ -n "${bins}" ]] || die "no binary targets in ${package}"
+
+    local -a build_args=()
+    jq -jb '.["build-args"][] | ., "\u0000"' <<<"${entry}" >"${WORK_DIR}/build-args"
+    mapfile -d '' -t build_args <"${WORK_DIR}/build-args"
+
+    local bin_name executable
+    while IFS= read -r bin_name; do
+        executable="$(
+            cargo auditable build --locked --release --target "${target}" -p "${package}" \
+                --bin "${bin_name}" --message-format=json-render-diagnostics "${build_args[@]}" |
+                jq -serb --arg bin "${bin_name}" '
+                    map(select(.reason == "compiler-artifact" and .target.name == $bin
+                        and (.target.kind | index("bin")) and .executable != null))
+                    | last | .executable
+                '
+        )" || die "failed to build binary target ${package}:${bin_name}"
+        executable="$(shell_path "${executable}")"
+        require_file "${executable}" "binary ${bin_name}"
+        [[ ! -e "${staging_dir}/${executable##*/}" ]] || die "duplicate archive file: ${executable##*/}"
+        cp -- "${executable}" "${staging_dir}/"
+    done <<<"${bins}"
+
+    if [[ $# -gt 0 ]]; then
+        local manifest
+        manifest="$(jq -erb '.manifest_path' <<<"${package_metadata}")"
+        DIST_PACKAGE="${package}" DIST_BIN_NAMES="${bins}" DIST_MANIFEST_PATH="${manifest}" \
+            DIST_TARGET="${target}" DIST_STAGING_DIR="${staging_dir}" DIST_PACKAGE_COUNT="${package_count}" \
+            "$@" "${build_args[@]}" </dev/null >&2
+    fi
+}
+
+create_archive() {
+    local staging_dir="$1"
+    local archive="$2"
+    local destination="${DIST_DIR}/${archive}"
+    [[ ! -d "${destination}" ]] || die "archive path is a directory: ${destination}"
+
+    (
+        shopt -s dotglob
+        cd "${staging_dir}"
+        case "${archive}" in
+        *.zip) 7z a -tzip "../${archive}" -- * >&2 ;;
+        *.tar.gz) tar -czf "../${archive}" -- * ;;
+        esac
+    )
+    mv -f -- "${WORK_DIR}/${archive}" "${destination}"
+    printf '%s\n' "${destination}"
+}
+
+main() {
+    [[ $# -ge 1 ]] || die "usage: $0 <dist-config.json> [--target <triple>] [--version <version>]"
+    local config
+    config="$(shell_path "$1")"
+    shift
+    require_file "${config}" "distribution config"
+
+    local config_name="${config##*/}"
+    [[ "${config_name}" =~ ^[a-zA-Z0-9_-]+\.json$ ]] ||
+        die "distribution config name must be <name>.json: ${config_name}"
+    local dist_name="${config_name%.json}"
+
+    local target="" version=""
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+        --target | --version) [[ $# -ge 2 && -n "$2" ]] || die "missing value for $1" ;;
+        *) die "unknown option: $1" ;;
+        esac
+        case "$1" in
+        --target) target="$2" ;;
+        --version) version="$2" ;;
+        esac
+        shift 2
+    done
+    local script_dir enabled
+    script_dir="$(dirname -- "${BASH_SOURCE[0]}")"
+    enabled="$("${script_dir}/print-dist-config-enabled" "${config}")"
+    if [[ "${enabled}" == false ]]; then
+        return 0
+    fi
+    validate_dist_config "${config}"
+
+    if [[ -z "${target}" ]]; then
+        target="$(rustc -vV | sed -n 's/^host: //p')"
+        target="${target%$'\r'}"
+    fi
+    [[ "${target}" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || die "invalid target triple: ${target}"
+    [[ -z "${version}" || "${version}" =~ ^[0-9]+[.][0-9]+[.][0-9]+([-+][a-zA-Z0-9.+-]+)?$ ]] ||
+        die "invalid distribution version: ${version}"
+
+    config="$(cd "$(dirname -- "${config}")" && pwd -P)/${config_name}"
+
+    local metadata workspace_root archive_name package_rows
+    metadata="$(cargo metadata --locked --format-version 1 --no-deps)"
+    workspace_root="$(jq -erb '.workspace_root' <<<"${metadata}")"
+    cd "$(shell_path "${workspace_root}")"
+    archive_name="$(jq -erb '.["archive-name"]' "${config}")"
+    package_rows="$(jq -cb '.["dist-packages"][]' "${config}")"
+    local -a packages
+    mapfile -t packages <<<"${package_rows}"
+
+    if [[ -z "${version}" && "${#packages[@]}" -eq 1 ]]; then
+        local package
+        package="$(jq -erb '.name' <<<"${packages[0]}")"
+        version="$(find_workspace_package "${package}" <<<"${metadata}" | jq -erb '.version')"
+    fi
+
+    WORK_DIR="target/dist-build/${dist_name}/${target}"
+    rm -rf -- "${WORK_DIR}"
+    mkdir -p "${WORK_DIR}/package" "${DIST_DIR}"
+    local staging_dir
+    staging_dir="$(cd "${WORK_DIR}/package" && pwd -P)"
+    copy_includes "${config}" "${staging_dir}"
+
+    local -a post_build=()
+    jq -jb '.["post-build"][] | ., "\u0000"' "${config}" >"${WORK_DIR}/post-build"
+    mapfile -d '' -t post_build <"${WORK_DIR}/post-build"
+
+    local entry
+    for entry in "${packages[@]}"; do
+        stage_package "${entry}" "${metadata}" "${target}" "${staging_dir}" "${#packages[@]}" "${post_build[@]}"
+    done
+
+    local extension=tar.gz
+    if [[ "${target}" == *-windows-* ]]; then
+        extension=zip
+    fi
+    local version_label=dev
+    if [[ -n "${version}" ]]; then
+        version_label="v${version}"
+    fi
+    create_archive "${staging_dir}" "${archive_name}-${version_label}-${target}.${extension}"
+}
+
+main "$@"

@@ -3,40 +3,87 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/rust-ci.yml':
-        - 'actions-rs/audit-check@v1.2.0'
-        - 'actions-rs/clippy-check@v1.0.7'
-        - 'actions-rs/toolchain@v1.0.7'
+    '.github/workflows/audit.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+    '.github/workflows/ci.yml':
+        - 'actions/checkout@v7.0.1'
+    '.github/workflows/release.yml':
+        - 'actions/attest@v4.2.2'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/download-artifact@v8.0.2'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'rust-lang/crates-io-auth-action@v1.0.6'
+    '.github/workflows/reusable-audit.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-build-dist.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-check-misc.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-check-rust.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-coverage-rust.yml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.2.0'
-        - 'scherermichael-oss/action-has-permission@1.0.6'
-        - 'taiki-e/install-action@v2.91.11'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-lint-misc.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-lint-rust.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/reusable-test-rust.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'dtolnay/rust-toolchain@v1'
+        - 'jdx/mise-action@v5.7.1'
+        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/rust-next.yml': []
 dependencies:
-    'actions-rs/audit-check@v1.2.0':
-        ref: 'v1.2.0'
-        commit: 'sha1-35b7b53b1e25b55642157ac01b4adceb5b9ebef3'
-        owner_id: 55226457
-        repo_id: 213677846
-    'actions-rs/clippy-check@v1.0.7':
-        ref: 'v1.0.7'
-        commit: 'sha1-b5b5f21f4797c02da247df37026fcd0a5024aa4d'
-        owner_id: 55226457
-        repo_id: 211062488
-    'actions-rs/toolchain@v1.0.7':
-        ref: 'v1.0.7'
-        commit: 'sha1-16499b5e05bf2e26879000db0c1d13f7e13fa3af'
-        owner_id: 55226457
-        repo_id: 208060770
+    'actions/attest@v4.2.2':
+        ref: 'v4.2.2'
+        commit: 'sha1-1e69f48acb82d1966a394da916b4c1698aa569d6'
+        owner_id: 44036562
+        repo_id: 760701061
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/download-artifact@v8.0.2':
+        ref: 'v8.0.2'
+        commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
+        owner_id: 44036562
+        repo_id: 192626254
     'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd':
         ref: 'v8.0.0'
         commit: 'sha1-ed597411d8f924073f98dfc5c65a23a2325f34cd'
         owner_id: 44036562
         repo_id: 205262760
+    'actions/upload-artifact@v7.0.2':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'codecov/codecov-action@v7.2.0':
         ref: 'v7.2.0'
         commit: 'sha1-84b928902c8a96b3233d9019a0c1384c2a593d32'
@@ -44,13 +91,23 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
-    'scherermichael-oss/action-has-permission@1.0.6':
-        ref: '1.0.6'
-        commit: 'sha1-136e061bfe093832d87f090dd768e14e27a740d3'
-        owner_id: 63119622
-        repo_id: 252242096
-    'taiki-e/install-action@v2.91.11':
-        ref: 'v2.91.11'
-        commit: 'sha1-b36b4e6350e00acc48a8ae693c5e5a637a0b4786'
-        owner_id: 43724913
-        repo_id: 442947557
+    'dtolnay/rust-toolchain@v1':
+        ref: 'v1'
+        commit: 'sha1-d915a31d3cb64096b97269d1c7dd6373c82e7d31'
+        owner_id: 1940490
+        repo_id: 260749683
+    'jdx/mise-action@v5.7.1':
+        ref: 'v5.7.1'
+        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+        owner_id: 216188
+        repo_id: 738284564
+    'rust-lang/crates-io-auth-action@v1.0.6':
+        ref: 'v1.0.6'
+        commit: 'sha1-3268eb413133e2960fa4ae0e963ca76380c54cd9'
+        owner_id: 5430905
+        repo_id: 1008931044
+    'swatinem/rust-cache@v2.9.3':
+        ref: 'v2.9.3'
+        commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
+        owner_id: 580492
+        repo_id: 298565987

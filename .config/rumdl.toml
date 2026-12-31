@@ -1,0 +1,44 @@
+[global]
+extend-enable = ["MD060", "MD063", "MD070", "MD076", "MD080", "MD082", "MD083", "MD084", "MD085", "MD087", "MD089", "MD090"]
+include = ["**/*.md", "**/*.rs"]
+
+[per-file-ignores]
+".github/ISSUE_TEMPLATE/*.md" = ["MD082"]
+"**/CHANGELOG.md" = ["MD013", "MD080", "MD082"]
+
+[code-block-tools]
+enabled = true
+on-missing-language-definition = "fail"
+on-missing-tool-binary = "fail-fast"
+
+[code-block-tools.languages]
+markdown = { lint = ["rumdl:lint"], format = ["rumdl:format"] }
+toml = { lint = ["tombi:lint"], format = ["tombi:format"] }
+# Rustdoc examples are checked by cargo test, including their hidden lines.
+rust = { enabled = false }
+lcov = { enabled = false }
+shell = { format = ["shfmt"] }
+console = { enabled = false }
+
+[MD004]
+style = "asterisk"
+
+[MD003]
+style = "atx"
+
+[MD013]
+reflow = true
+reflow-mode = "normalize"
+
+[MD032]
+allow-lazy-continuation = false
+
+[MD052]
+shortcut-syntax = true
+
+[MD063]
+style = "title-case"
+
+[MD076]
+style = "tight"
+allow-loose-continuation = false
