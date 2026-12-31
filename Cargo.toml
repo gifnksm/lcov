@@ -1,39 +1,38 @@
-[workspace]
-members = ["lcov"]
-resolver = "3"
-
 [package]
 name = "lcov-util"
 version = "0.2.2"
 edition = "2021"
 rust-version = "1.85.0"
-authors = ["gifnksm <makoto.nksm+github@gmail.com>"]
 description = "Utility commands to operate and analyze LCOV trace file at blazingly fast."
 readme = "README.md"
-keywords = ["lcov", "coverage", "gcov"]
-categories = ["command-line-utilities", "parsing"]
-license = "MIT/Apache-2.0"
 repository = "https://github.com/gifnksm/lcov/"
+license = "MIT/Apache-2.0"
+keywords = ["coverage", "gcov", "lcov"]
+categories = ["command-line-utilities", "parsing"]
+
+[package.metadata.release]
+pre-release-replacements = [
+  { file = "CHANGELOG.md", search = "\\[Unreleased\\]", replace = "[{{version}}]", exactly = 2 },
+  { file = "CHANGELOG.md", search = "\\.\\.\\.HEAD", replace = "...{{tag_name}}", exactly = 1 },
+  { file = "CHANGELOG.md", search = "ReleaseDate", replace = "{{date}}", exactly = 1 },
+  { file = "CHANGELOG.md", search = "<!-- next-header -->", replace = "<!-- next-header -->\n\n## [Unreleased] - ReleaseDate", exactly = 1 },
+  { file = "CHANGELOG.md", search = "<!-- next-url -->", replace = "<!-- next-url -->\n[Unreleased]: https://github.com/gifnksm/lcov/compare/{{tag_name}}...HEAD", exactly = 1 },
+  { file = "dist/pkgbuild/PKGBUILD", search = "pkgver=[0-9\\.]+", replace = "pkgver={{version}}" },
+  { file = "dist/pkgbuild/PKGBUILD", search = "pkgrel=[0-9\\.]+", replace = "pkgrel=1" },
+]
+pre-release-hook = ["cargo", "test", "--workspace"]
 
 [badges]
 maintenance = { status = "passively-maintained" }
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
-lcov = { version = "0.8", path = "lcov" }
+lcov = { path = "lcov", version = "0.8" }
 regex = "1.13.2"
 
 [dev-dependencies]
 version-sync = "0.9.5"
 
-[package.metadata.release]
-pre-release-replacements = [
-    { file = "CHANGELOG.md", search = "\\[Unreleased\\]", replace = "[{{version}}]", exactly = 2 },
-    { file = "CHANGELOG.md", search = "\\.\\.\\.HEAD", replace = "...{{tag_name}}", exactly = 1 },
-    { file = "CHANGELOG.md", search = "ReleaseDate", replace = "{{date}}", exactly = 1 },
-    { file = "CHANGELOG.md", search = "<!-- next-header -->", replace = "<!-- next-header -->\n\n## [Unreleased] - ReleaseDate", exactly = 1 },
-    { file = "CHANGELOG.md", search = "<!-- next-url -->", replace = "<!-- next-url -->\n[Unreleased]: https://github.com/gifnksm/lcov/compare/{{tag_name}}...HEAD", exactly = 1 },
-    { file = "dist/pkgbuild/PKGBUILD", search = "pkgver=[0-9\\.]+", replace = "pkgver={{version}}" },
-    { file = "dist/pkgbuild/PKGBUILD", search = "pkgrel=[0-9\\.]+", replace = "pkgrel=1" },
-]
-pre-release-hook = ["cargo", "test", "--workspace"]
+[workspace]
+resolver = "3"
+members = ["lcov"]
