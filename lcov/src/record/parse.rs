@@ -40,7 +40,7 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{record::ParseRecordError, Record};
+    /// use lcov::{Record, record::ParseRecordError};
     /// assert_eq!(
     ///     "FNDA:3".parse::<Record>(),
     ///     Err(ParseRecordError::FieldNotFound("name"))
@@ -54,7 +54,7 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{record::ParseRecordError, Record};
+    /// use lcov::{Record, record::ParseRecordError};
     /// assert_eq!(
     ///     "LF:1,2".parse::<Record>(),
     ///     Err(ParseRecordError::TooManyFields)
@@ -70,7 +70,7 @@ pub enum ParseRecordError {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::{record::ParseRecordError, Record};
+    /// use lcov::{Record, record::ParseRecordError};
     /// assert_matches!(
     ///     "LH:foo".parse::<Record>(),
     ///     Err(ParseRecordError::ParseIntError("hit", _))
@@ -85,7 +85,7 @@ pub enum ParseRecordError {
     /// # Example
     ///
     /// ```rust
-    /// use lcov::{record::ParseRecordError, Record};
+    /// use lcov::{Record, record::ParseRecordError};
     /// assert_eq!(
     ///     "FOO:1,2".parse::<Record>(),
     ///     Err(ParseRecordError::UnknownRecord)

@@ -99,7 +99,7 @@ pub enum Error {
     /// ```rust
     /// # use matches::assert_matches;
     /// # fn main() {
-    /// use lcov::{reader::Error as ReadError, record::ParseRecordError, Reader};
+    /// use lcov::{Reader, reader::Error as ReadError, record::ParseRecordError};
     /// let mut reader = Reader::new("FOO:1,2".as_bytes());
     /// assert_matches!(
     ///     reader.next(),

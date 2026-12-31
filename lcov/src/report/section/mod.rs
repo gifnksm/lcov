@@ -93,7 +93,7 @@ where
                     return Err(ParseError::UnexpectedRecord {
                         expected: RecordKind::EndOfRecord,
                         found: rec.kind(),
-                    })
+                    });
                 }
                 Record::SourceFile { path } => source_file = Some(path),
                 Record::FunctionName { name, start_line } => {
