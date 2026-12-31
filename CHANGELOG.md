@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Changed
+
+* Rename the default branch from `master` to `main` and update the coverage
+  badges, release instructions, and RPM source archive name.
+
 ### Fixed
 
 * Accept LCOV tracefiles containing blank or whitespace-only lines in
