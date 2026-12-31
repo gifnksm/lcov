@@ -1,6 +1,6 @@
 [package]
 name = "lcov-util"
-version = "0.2.3"
+version = "0.2.2"
 edition = "2024"
 rust-version = "1.85.0"
 description = "Utility commands to operate and analyze LCOV trace file at blazingly fast."
