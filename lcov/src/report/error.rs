@@ -11,13 +11,12 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn main() {
     /// use lcov::{Reader, Report, report::ParseError};
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     Report::from_reader(Reader::new("FOO:1,2,3".as_bytes())),
     ///     Err(ParseError::Read(_))
-    /// );
+    /// ));
     /// # }
     /// ```
     #[error("failed to read record: {}", _0)]
@@ -31,7 +30,6 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn main() {
     /// use lcov::{Reader, RecordKind, Report, report::ParseError};
     /// let input = "\
@@ -39,13 +37,13 @@ pub enum ParseError {
     /// SF:/usr/include/stdio.h
     /// TN:next_test
     /// ";
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     Report::from_reader(Reader::new(input.as_bytes())),
     ///     Err(ParseError::UnexpectedRecord {
     ///         found: RecordKind::TestName,
     ///         expected: RecordKind::EndOfRecord
     ///     })
-    /// );
+    /// ));
     /// # }
     /// ```
     #[error("unexpected record found `{}`, expected `{}`", found, expected)]
@@ -64,17 +62,16 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn main() {
     /// use lcov::{Reader, Report, report::ParseError};
     /// let input = "\
     /// TN:test_name
     /// SF:/usr/include/stdio.h
     /// ";
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     Report::from_reader(Reader::new(input.as_bytes())),
     ///     Err(ParseError::UnexpectedEof)
-    /// );
+    /// ));
     /// # }
     /// ```
     #[error("unexpected end of file")]
@@ -91,7 +88,6 @@ pub enum MergeError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
     /// use lcov::{Reader, Report, report::MergeError};
     /// let input1 = "\
@@ -108,10 +104,10 @@ pub enum MergeError {
     /// ";
     /// let mut report1 = Report::from_reader(Reader::new(input1.as_bytes()))?;
     /// let report2 = Report::from_reader(Reader::new(input2.as_bytes()))?;
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     report1.merge(report2),
     ///     Err(MergeError::UnmatchedFunctionLine)
-    /// );
+    /// ));
     /// # Ok(())
     /// # }
     /// # fn main() {
@@ -128,7 +124,6 @@ pub enum MergeError {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
     /// use lcov::{Reader, Report, report::MergeError};
     /// let input1 = "\
@@ -145,7 +140,10 @@ pub enum MergeError {
     /// ";
     /// let mut report1 = Report::from_reader(Reader::new(input1.as_bytes()))?;
     /// let report2 = Report::from_reader(Reader::new(input2.as_bytes()))?;
-    /// assert_matches!(report1.merge(report2), Err(MergeError::UnmatchedChecksum));
+    /// assert!(matches!(
+    ///     report1.merge(report2),
+    ///     Err(MergeError::UnmatchedChecksum)
+    /// ));
     /// # Ok(())
     /// # }
     /// # fn main() {

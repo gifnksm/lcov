@@ -35,7 +35,7 @@
 //!
 //! ```rust
 //! # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
-//! use lcov::{Record, RecordKind, Reader};
+//! use lcov::{Reader, Record, RecordKind};
 //!
 //! // Reader yields records or read and parse errors.
 //! let mut reader = Reader::open_file("tests/fixtures/report.info")?;

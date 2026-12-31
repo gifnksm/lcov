@@ -103,17 +103,16 @@ pub enum Error {
     /// # Examples
     ///
     /// ```rust
-    /// # use matches::assert_matches;
     /// # fn main() {
     /// use lcov::{Reader, reader::Error as ReadError, record::ParseRecordError};
     /// let mut reader = Reader::new("FOO:1,2".as_bytes());
-    /// assert_matches!(
+    /// assert!(matches!(
     ///     reader.next(),
     ///     Some(Err(ReadError::ParseRecord(
     ///         1,
     ///         ParseRecordError::UnknownRecord
     ///     )))
-    /// );
+    /// ));
     /// # }
     /// ```
     #[error("invalid record syntax at line {}: {}", _0, _1)]
