@@ -2,7 +2,7 @@
 
 Review the `Unreleased` entries in the [lcov-util changelog](CHANGELOG.md)
 and the [lcov changelog](lcov/CHANGELOG.md). With `cargo-release` installed
-and crates.io publishing access, start from a clean, up-to-date `master`.
+and crates.io publishing access, start from a clean, up-to-date `main`.
 
 Preview a patch release of both crates:
 

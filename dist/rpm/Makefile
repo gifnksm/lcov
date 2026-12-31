@@ -31,7 +31,7 @@ clean:
 build: export RUSTUP_HOME=$(ORIG_HOME)/.rustup
 build: export CARGO_HOME=$(ORIG_HOME)/.cargo
 build: export HOME=$(shell readlink -f $(WORKDIR))
-build: $(RPMBUILD)/SPECS/$(PKG).spec $(RPMBUILD)/SOURCES/master.tar.gz
+build: $(RPMBUILD)/SPECS/$(PKG).spec $(RPMBUILD)/SOURCES/main.tar.gz
 	rpmbuild -bb \
 	  $(RPMBUILD)/SPECS/$(PKG).spec \
 	  --define "_pkg_name $(PKG_NAME)" \
@@ -52,8 +52,8 @@ rpmbuild-tree: | $(WORKDIR)/
 
 $(RPMBUILD)/SPECS/%.spec: package.spec rpmbuild-tree
 	cp $< $@
-$(RPMBUILD)/SOURCES/master.tar.gz: rpmbuild-tree
-	git -C "$(REPOROOT)" archive HEAD --prefix "master/" --output=$(PWD)/$@
+$(RPMBUILD)/SOURCES/main.tar.gz: rpmbuild-tree
+	git -C "$(REPOROOT)" archive HEAD --prefix "main/" --output=$(PWD)/$@
 
 %/:
 	mkdir -p $@

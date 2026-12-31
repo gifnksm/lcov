@@ -9,14 +9,14 @@ Vendor: %{_pkg_vendor}
 Group: %{_pkg_group}
 URL: %{_pkg_url}
 
-Source: master.tar.gz
+Source: main.tar.gz
 Prefix: /usr
 
 %description
 %{_pkg_description}
 
 %prep
-%setup -n master
+%setup -n main
 
 %build
 echo ${RUSTUP_HOME}
