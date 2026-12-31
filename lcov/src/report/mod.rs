@@ -61,11 +61,18 @@ impl Report {
     /// use lcov::Report;
     /// let report = Report::new();
     /// ```
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Creates a report from LCOV record reader.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ParseError::Read`] if the reader yields an error,
+    /// [`ParseError::UnexpectedRecord`] if a test name appears before the current section
+    /// ends, or [`ParseError::UnexpectedEof`] if the input ends inside a section.
     ///
     /// # Examples
     ///
@@ -103,6 +110,11 @@ impl Report {
 
     /// Creates a report from LCOV tracefile.
     ///
+    /// # Errors
+    ///
+    /// Returns [`ParseError::Read`] if the file cannot be opened. Once the file is open,
+    /// returns the same errors as [`Self::from_reader`].
+    ///
     /// # Examples
     ///
     /// ```rust
@@ -125,6 +137,13 @@ impl Report {
     }
 
     /// Merges a report into `self`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MergeError::UnmatchedFunctionLine`] if two entries for the same function
+    /// provide different start lines, or [`MergeError::UnmatchedChecksum`] if two entries
+    /// for the same line provide different checksums. On error, `self` may already contain
+    /// changes from the merge.
     ///
     /// # Examples
     ///
@@ -157,7 +176,7 @@ impl Report {
     /// # fn main() {}
     /// ```
     pub fn merge_lossy(&mut self, other: Self) {
-        self.sections.merge_lossy(other.sections)
+        self.sections.merge_lossy(other.sections);
     }
 
     /// Creates an iterator which iterates over [LCOV section].
@@ -179,6 +198,7 @@ impl Report {
     /// ```
     ///
     /// [LCOV records]: enum.Record.html
+    #[must_use]
     pub fn into_records(self) -> IntoRecords {
         IntoRecords {
             iter: section::into_records(self.sections),
@@ -226,7 +246,7 @@ where
         for (key, value) in other {
             match self.entry(key) {
                 Entry::Vacant(e) => {
-                    let _ = e.insert(value);
+                    e.insert(value);
                 }
                 Entry::Occupied(mut e) => e.get_mut().merge_checked(value)?,
             }
@@ -238,7 +258,7 @@ where
         for (key, value) in other {
             match self.entry(key) {
                 Entry::Vacant(e) => {
-                    let _ = e.insert(value);
+                    e.insert(value);
                 }
                 Entry::Occupied(mut e) => e.get_mut().merge_lossy(value),
             }

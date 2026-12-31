@@ -301,6 +301,7 @@ impl Record {
     /// let rec = Record::LinesHit { hit: 32 };
     /// assert_eq!(rec.kind(), RecordKind::LinesHit);
     /// ```
+    #[must_use]
     pub fn kind(&self) -> RecordKind {
         kind_impl! {
             *self;
@@ -322,8 +323,12 @@ impl RecordKind {
     /// use lcov::RecordKind;
     /// assert_eq!(RecordKind::TestName.as_str(), "TN");
     /// ```
+    #[must_use]
     pub fn as_str(&self) -> &'static str {
-        use RecordKind::*;
+        use RecordKind::{
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
+            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+        };
 
         match *self {
             TestName => "TN",

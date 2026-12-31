@@ -1,4 +1,9 @@
-use std::{fs::File, io::Read, path::Path};
+//! Checks that the library README matches the output generated from the crate docs.
+
+use std::{
+    fs::{self, File},
+    path::Path,
+};
 
 #[test]
 fn test_readme_identical() {
@@ -20,10 +25,7 @@ fn test_readme_identical() {
     .expect("failed to generate readme");
     expected.push('\n');
 
-    let mut readme = String::new();
-    let mut file = File::open("README.md").expect("failed to open README.md");
-    file.read_to_string(&mut readme)
-        .expect("failed to read README.md");
+    let readme = fs::read_to_string("README.md").expect("failed to read README.md");
     for (l, r) in readme.lines().zip(expected.lines()) {
         assert_eq!(l, r);
     }

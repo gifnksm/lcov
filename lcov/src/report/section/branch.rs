@@ -50,17 +50,18 @@ impl Merge for Value {
 }
 
 pub(crate) fn into_records(branches: Branches) -> Box<dyn Iterator<Item = Record>> {
-    if branches.is_empty() {
-        return Box::new(iter::empty());
-    }
-
-    let found = branches.len() as u32;
-
     enum Branch {
         Data((Key, Value)),
         Found,
         Hit(u32),
     }
+
+    if branches.is_empty() {
+        return Box::new(iter::empty());
+    }
+
+    let found = u32::try_from(branches.len()).unwrap_or(u32::MAX);
+
     let iter = branches
         .into_iter()
         .map(Branch::Data)
@@ -70,7 +71,7 @@ pub(crate) fn into_records(branches: Branches) -> Box<dyn Iterator<Item = Record
             match rec {
                 Branch::Data((_, ref data)) => {
                     if data.taken.unwrap_or(0) > 0 {
-                        *hit_count += 1
+                        *hit_count = u32::saturating_add(*hit_count, 1);
                     }
                 }
                 Branch::Found => {}

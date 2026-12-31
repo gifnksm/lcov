@@ -4,7 +4,6 @@ version = "0.2.2"
 edition = "2024"
 rust-version = "1.85.0"
 description = "Utility commands to operate and analyze LCOV trace file at blazingly fast."
-readme = "README.md"
 repository.workspace = true
 license.workspace = true
 keywords = ["coverage", "gcov", "lcov"]
@@ -33,9 +32,16 @@ regex.workspace = true
 [dev-dependencies]
 version-sync.workspace = true
 
+[lints]
+workspace = true
+
 [workspace]
 resolver = "3"
 members = ["lcov"]
+
+[workspace.package]
+repository = "https://github.com/gifnksm/lcov/"
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 cargo-readme = "3.4.2"
@@ -48,6 +54,26 @@ regex = "1.13.2"
 thiserror = "2.0.27"
 version-sync = "0.9.5"
 
-[workspace.package]
-repository = "https://github.com/gifnksm/lcov/"
-license = "MIT OR Apache-2.0"
+[workspace.lints.cargo]
+pedantic = { level = "warn", priority = -1 }
+
+# Restriction group
+non_kebab_case_features = "warn"
+non_kebab_case_packages = "warn"
+
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# Cargo group
+cargo_common_metadata = "allow"  # TODO: Before publishing, set package.keywords and package.categories, then remove this override.
+
+[workspace.lints.rust]
+missing_copy_implementations = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_extern_crates = "warn"
+unused_import_braces = "warn"
+unused_qualifications = "warn"

@@ -64,6 +64,11 @@ impl<B> Reader<B> {
 impl Reader<BufReader<File>> {
     /// Opens an LCOV tracefile.
     ///
+    /// # Errors
+    ///
+    /// Returns an I/O error if the file at `path` cannot be opened.
+    /// Errors encountered while reading or parsing records are yielded by the iterator.
+    ///
     /// # Example
     ///
     /// ```rust

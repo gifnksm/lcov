@@ -45,6 +45,7 @@ pub struct Value {
 
 impl Value {
     /// Returns `true` if `self` has no coverage information.
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.functions.is_empty() && self.branches.is_empty() && self.lines.is_empty()
     }
@@ -97,7 +98,7 @@ where
                 }
                 Record::SourceFile { path } => source_file = Some(path),
                 Record::FunctionName { name, start_line } => {
-                    let _ = functions.insert(
+                    functions.insert(
                         function::Key { name },
                         function::Value {
                             start_line: Some(start_line),
@@ -109,15 +110,13 @@ where
                     let data = functions.entry(function::Key { name }).or_default();
                     data.count = u64::saturating_add(data.count, count);
                 }
-                Record::FunctionsFound { .. } => {} // ignore
-                Record::FunctionsHit { .. } => {}   // ignore
                 Record::BranchData {
                     line,
                     block,
                     branch,
                     taken,
                 } => {
-                    let _ = branches.insert(
+                    branches.insert(
                         branch::Key {
                             line,
                             block,
@@ -126,17 +125,19 @@ where
                         branch::Value { taken },
                     );
                 }
-                Record::BranchesFound { .. } => {} // ignore
-                Record::BranchesHit { .. } => {}   // ignore
                 Record::LineData {
                     line,
                     count,
                     checksum,
                 } => {
-                    let _ = lines.insert(line::Key { line }, line::Value { count, checksum });
+                    lines.insert(line::Key { line }, line::Value { count, checksum });
                 }
-                Record::LinesFound { .. } => {} // ignore
-                Record::LinesHit { .. } => {}   // ignore
+                Record::FunctionsFound { .. }
+                | Record::FunctionsHit { .. }
+                | Record::BranchesFound { .. }
+                | Record::BranchesHit { .. }
+                | Record::LinesFound { .. }
+                | Record::LinesHit { .. } => {} // ignore
                 Record::EndOfRecord => break,
             }
         }
@@ -153,7 +154,7 @@ where
         // If the new section contains no data, ignore it.
         // LCOV merge (`lcov -c -a XXX`) behaves the same way.
         if !value.is_empty() {
-            let _ = sections.insert(key, value);
+            sections.insert(key, value);
         }
     }
 
