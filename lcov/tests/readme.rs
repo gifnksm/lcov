@@ -11,9 +11,13 @@ fn test_readme_identical() {
         indent_headings: true,
         extract_from_comment: true,
     };
-    let mut expected =
-        cargo_readme::generate_readme(Path::new("."), &mut source, Some(&mut template), options)
-            .expect("failed to generate readme");
+    let mut expected = cargo_readme::generate_readme(
+        Path::new(env!("CARGO_MANIFEST_DIR")),
+        &mut source,
+        Some(&mut template),
+        options,
+    )
+    .expect("failed to generate readme");
     expected.push('\n');
 
     let mut readme = String::new();
