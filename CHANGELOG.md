@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 * Accept LCOV tracefiles containing blank or whitespace-only lines in
   `lcov-merge` and `lcov-filter` while preserving the original line numbers
   in parse errors (via the [lcov parser fix][#246]).
+* Cap line and branch execution counts at `u64::MAX` when `lcov-merge` or
+  `lcov-filter` merges tracefiles. ([#247])
+* Cap function execution counts at `u64::MAX` when either command reads
+  multiple `FNDA` records for the same function within a tracefile section.
 
 ## [0.2.2] - 2026-03-22
 
@@ -142,6 +146,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 [0.1.0]: https://github.com/gifnksm/lcov/commits/v0.1.0
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
+[#247]: https://github.com/gifnksm/lcov/issues/247
 [lcov 0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
 [lcov 0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0
 [lcov 0.7.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.6.0...lcov-v0.7.0

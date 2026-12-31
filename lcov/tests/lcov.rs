@@ -1,3 +1,4 @@
+use indoc::{formatdoc, indoc};
 use lcov::filter::{FilterMap, LineNum};
 use lcov::{Reader, Record, Report};
 use std::collections::HashMap;
@@ -110,6 +111,125 @@ fn merge_report() {
         Ok(())
     }
     execute().expect("error");
+}
+
+#[test]
+fn merge_report_saturates_line_count() {
+    // Reproduces the line count overflow in https://github.com/gifnksm/lcov/issues/247.
+    let input = formatdoc! {
+        "
+            TN:
+            SF:a.rs
+            DA:1,{}
+            end_of_record
+        ",
+        u64::MAX,
+    };
+    let increment = indoc! {
+        "
+            TN:
+            SF:a.rs
+            DA:1,1
+            end_of_record
+        ",
+    };
+    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let increment =
+        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+
+    let mut report = expected.clone();
+    report.merge(increment).expect("merge reports");
+
+    check_report_same(report, expected);
+}
+
+#[test]
+fn merge_report_saturates_branch_count() {
+    // Reproduces the branch count overflow in https://github.com/gifnksm/lcov/issues/247.
+    let input = formatdoc! {
+        "
+            TN:
+            SF:a.rs
+            BRDA:1,0,0,{}
+            end_of_record
+        ",
+        u64::MAX,
+    };
+    let increment = indoc! {
+        "
+            TN:
+            SF:a.rs
+            BRDA:1,0,0,1
+            end_of_record
+        "
+    };
+    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let increment =
+        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+
+    let mut report = expected.clone();
+    report.merge(increment).expect("merge reports");
+
+    check_report_same(report, expected);
+}
+
+#[test]
+fn merge_report_saturates_function_count() {
+    let input = formatdoc! {
+        "
+            TN:
+            SF:a.rs
+            FN:1,f
+            FNDA:{},f
+            end_of_record
+        ",
+        u64::MAX,
+    };
+    let increment = indoc! {
+        "
+            TN:
+            SF:a.rs
+            FN:1,f
+            FNDA:1,f
+            end_of_record
+        "
+    };
+    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let increment =
+        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+
+    let mut report = expected.clone();
+    report.merge(increment).expect("merge reports");
+
+    check_report_same(report, expected);
+}
+
+#[test]
+fn parse_report_saturates_duplicate_function_counts() {
+    let input = formatdoc! {
+        "
+            TN:
+            SF:a.rs
+            FN:1,f
+            FNDA:{},f
+            FNDA:2,f
+            end_of_record
+        ",
+        u64::MAX - 1,
+    };
+
+    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let function_data = report
+        .into_records()
+        .find(|record| matches!(record, Record::FunctionData { .. }));
+
+    assert_eq!(
+        function_data,
+        Some(Record::FunctionData {
+            name: "f".into(),
+            count: u64::MAX,
+        })
+    );
 }
 
 #[test]

@@ -110,7 +110,7 @@ where
                 }
                 Record::FunctionData { name, count } => {
                     let data = functions.entry(function::Key { name }).or_default();
-                    data.count += count;
+                    data.count = u64::saturating_add(data.count, count);
                 }
                 Record::FunctionsFound { .. } => {} // ignore
                 Record::FunctionsHit { .. } => {}   // ignore

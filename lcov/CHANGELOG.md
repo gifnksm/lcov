@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 * Skip blank and whitespace-only lines in `Reader` while preserving physical
   line numbers in parse errors. ([#246])
+* Cap line and branch execution counts at `u64::MAX` in `Report::merge` and
+  `Report::merge_lossy`. ([#247])
+* Cap function execution counts at `u64::MAX` when parsing multiple `FNDA`
+  records for the same function within a tracefile section.
 
 ## [0.8.2] - 2026-03-22
 
@@ -158,4 +162,5 @@ The format is based on [Keep a Changelog], and this project adheres to
 [0.1.0]: https://github.com/gifnksm/lcov/commits/lcov-v0.1.0
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
+[#247]: https://github.com/gifnksm/lcov/issues/247
 [#31]: https://github.com/gifnksm/lcov/issues/31
