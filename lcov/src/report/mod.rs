@@ -46,6 +46,7 @@ pub mod section;
 /// # }
 /// # fn main() {}
 /// ```
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct Report {
     /// Coverage information about every source files.

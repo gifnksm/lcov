@@ -2,6 +2,7 @@ use super::RecordKind;
 use crate::reader;
 
 /// All possible errors that can occur when parsing LCOV records.
+#[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum ParseError {
     /// An error indicating that reading record operation failed.
@@ -79,6 +80,7 @@ pub enum ParseError {
 }
 
 /// All possible errors that can occur when merging LCOV records.
+#[non_exhaustive]
 #[derive(Debug, Copy, Clone, Eq, PartialEq, thiserror::Error)]
 pub enum MergeError {
     /// An error indicating that start line of functions are not same.

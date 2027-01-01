@@ -20,6 +20,7 @@ pub type Sections = BTreeMap<Key, Value>;
 /// This struct is used as a key of [`Sections`].
 ///
 /// [`Sections`]: ./type.Sections.html
+#[non_exhaustive]
 #[derive(Debug, Clone, Ord, PartialOrd, Eq, PartialEq, Hash)]
 pub struct Key {
     /// Name of the test.
@@ -33,6 +34,7 @@ pub struct Key {
 /// This struct is used as a value of [`Sections`].
 ///
 /// [`Sections`]: ./type.Sections.html
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct Value {
     /// Function coverage information in the section.

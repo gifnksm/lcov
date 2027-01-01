@@ -22,6 +22,7 @@ mod tests;
 ///
 /// [`parse`]: enum.Record.html#method.parse
 /// [`to_string`]: enum.Record.html#method.to_string
+#[non_exhaustive]
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Record {
     /// Represents a `TN` record.
@@ -254,6 +255,7 @@ pub enum Record {
 }
 
 /// Represents all LCOV record kinds.
+#[non_exhaustive]
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
 pub enum RecordKind {
     /// Represents a `TN` record.

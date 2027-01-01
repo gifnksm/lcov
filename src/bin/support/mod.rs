@@ -3,7 +3,7 @@ use std::{env, io};
 use clap::CommandFactory;
 use clap_complete::{Shell, generate};
 
-pub fn generate_docs<C: CommandFactory>(bin_name: &'static str) -> io::Result<bool> {
+pub(crate) fn generate_docs<C: CommandFactory>(bin_name: &'static str) -> io::Result<bool> {
     let env_prefix = bin_name.to_ascii_uppercase().replace('-', "_");
     if let Ok(shell) = env::var(format!("{env_prefix}_COMPLETE")) {
         let mut command = C::command();
