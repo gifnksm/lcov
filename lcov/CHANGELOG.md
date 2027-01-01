@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Fixed
+
+* Preserve function execution counts when an `FN` record follows `FNDA` records
+  for the same function within a tracefile section. ([#265])
+
 ## [0.8.3] - 2026-12-31
 
 ### Changed
@@ -172,4 +177,5 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
 [#247]: https://github.com/gifnksm/lcov/issues/247
+[#265]: https://github.com/gifnksm/lcov/issues/265
 [#31]: https://github.com/gifnksm/lcov/issues/31

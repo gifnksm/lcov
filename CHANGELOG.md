@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Fixed
+
+* Preserve function execution counts in `lcov-merge` and `lcov-filter` when an
+  `FN` record follows `FNDA` records for the same function. ([#265])
+
 ## [0.2.3] - 2026-12-31
 
 ### Added
@@ -166,6 +171,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
 [#247]: https://github.com/gifnksm/lcov/issues/247
+[#265]: https://github.com/gifnksm/lcov/issues/265
 [lcov 0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
 [lcov 0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0
 [lcov 0.7.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.6.0...lcov-v0.7.0
