@@ -255,6 +255,30 @@ fn merge_report_saturates_function_count() {
 }
 
 #[test]
+fn parse_report_preserves_function_count_before_definition() {
+    // Reproduces the function count reset in https://github.com/gifnksm/lcov/issues/265.
+    let input = indoc! {"
+        SF:foo.c
+        FNDA:7,foo
+        FN:1,foo
+        end_of_record
+    "};
+
+    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let function_data = report
+        .into_records()
+        .find(|record| matches!(record, Record::FunctionData { .. }));
+
+    assert_eq!(
+        function_data,
+        Some(Record::FunctionData {
+            name: "foo".into(),
+            count: 7,
+        })
+    );
+}
+
+#[test]
 fn parse_report_saturates_duplicate_function_counts() {
     let input = formatdoc! {
         "

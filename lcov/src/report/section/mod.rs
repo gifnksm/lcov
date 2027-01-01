@@ -98,17 +98,14 @@ where
                 }
                 Record::SourceFile { path } => source_file = Some(path),
                 Record::FunctionName { name, start_line } => {
-                    functions.insert(
-                        function::Key { name },
-                        function::Value {
-                            start_line: Some(start_line),
-                            count: 0,
-                        },
-                    );
+                    let key = function::Key { name };
+                    let value = functions.entry(key).or_default();
+                    value.start_line = Some(start_line);
                 }
                 Record::FunctionData { name, count } => {
-                    let data = functions.entry(function::Key { name }).or_default();
-                    data.count = u64::saturating_add(data.count, count);
+                    let key = function::Key { name };
+                    let value = functions.entry(key).or_default();
+                    value.count = u64::saturating_add(value.count, count);
                 }
                 Record::BranchData {
                     line,
@@ -116,21 +113,22 @@ where
                     branch,
                     taken,
                 } => {
-                    branches.insert(
-                        branch::Key {
-                            line,
-                            block,
-                            branch,
-                        },
-                        branch::Value { taken },
-                    );
+                    let key = branch::Key {
+                        line,
+                        block,
+                        branch,
+                    };
+                    let value = branches.entry(key).or_default();
+                    *value = branch::Value { taken };
                 }
                 Record::LineData {
                     line,
                     count,
                     checksum,
                 } => {
-                    lines.insert(line::Key { line }, line::Value { count, checksum });
+                    let key = line::Key { line };
+                    let value = lines.entry(key).or_default();
+                    *value = line::Value { count, checksum };
                 }
                 Record::FunctionsFound { .. }
                 | Record::FunctionsHit { .. }
