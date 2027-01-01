@@ -7,6 +7,7 @@ use std::{
     collections::{BTreeMap, btree_map::Entry},
     fmt,
     path::Path,
+    str::FromStr,
 };
 
 pub use self::{
@@ -181,6 +182,81 @@ impl Report {
         Self::from_reader_with_options(iter, &options)
     }
 
+    /// Reads a report from LCOV text using the given options.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Self::from_reader_with_options`].
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lcov::{Report, report::ParseOptions};
+    ///
+    /// let input = "\
+    /// SF:foo.c
+    /// DA:1,2
+    /// end_of_record
+    /// ";
+    /// let report = Report::from_str_with_options(input, &ParseOptions::STRICT)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_str_with_options(input: &str, options: &ParseOptions) -> Result<Self, ParseError> {
+        Self::from_bytes_with_options(input.as_bytes(), options)
+    }
+
+    /// Reads a report from UTF-8 LCOV bytes using the given options.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Self::from_reader_with_options`]. Invalid UTF-8 is
+    /// reported as [`ParseError::Read`].
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lcov::{Report, report::ParseOptions};
+    ///
+    /// let input = b"\
+    /// SF:foo.c
+    /// DA:1,2,first
+    /// DA:1,3,second
+    /// end_of_record
+    /// ";
+    /// let report = Report::from_bytes_with_options(input, &ParseOptions::LOOSE)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_bytes_with_options(
+        input: &[u8],
+        options: &ParseOptions,
+    ) -> Result<Self, ParseError> {
+        Self::from_reader_with_options(Reader::new(input), options)
+    }
+
+    /// Reads a report from UTF-8 LCOV bytes using [`ParseOptions::DEFAULT`].
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Self::from_reader`]. Invalid UTF-8 is reported as
+    /// [`ParseError::Read`].
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lcov::Report;
+    ///
+    /// let input = b"\
+    /// SF:foo.c
+    /// DA:1,2
+    /// end_of_record
+    /// ";
+    /// let report = Report::from_bytes(input)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_bytes(input: &[u8]) -> Result<Self, ParseError> {
+        Self::from_bytes_with_options(input, &ParseOptions::DEFAULT)
+    }
+
     /// Reads an LCOV tracefile into a report using the given options.
     ///
     /// # Errors
@@ -311,6 +387,15 @@ impl Report {
         IntoRecords {
             iter: section::into_records(self.sections),
         }
+    }
+}
+
+impl FromStr for Report {
+    type Err = ParseError;
+
+    /// Reads a report from LCOV text using [`ParseOptions::DEFAULT`].
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        Self::from_str_with_options(input, &ParseOptions::DEFAULT)
     }
 }
 

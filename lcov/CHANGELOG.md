@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog], and this project adheres to
   Use them with `Report::from_reader_with_options`, `Report::from_file_with_options`,
   and `Report::merge_with_options`. The `STRICT` presets return an error on count
   overflow.
+* Parse `Report` directly from LCOV text with `FromStr` or
+  `Report::from_str_with_options`, or from bytes with `Report::from_bytes` or
+  `Report::from_bytes_with_options`.
 
 ### Changed
 

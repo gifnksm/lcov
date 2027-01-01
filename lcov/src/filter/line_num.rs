@@ -72,7 +72,7 @@ impl LineNum {
     /// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
     ///
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     filter::{FilterMap, LineNum},
     /// };
     ///
@@ -82,7 +82,7 @@ impl LineNum {
     /// DA:8,1
     /// end_of_record
     /// ";
-    /// let mut report = Report::from_reader(Reader::new(input.as_bytes()))?;
+    /// let mut report = input.parse::<Report>()?;
     ///
     /// // Setup the filter.
     /// let mut filter = HashMap::new();
