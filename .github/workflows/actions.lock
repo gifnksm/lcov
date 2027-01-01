@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/audit.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/release.yml':
@@ -18,44 +18,44 @@ workflows:
     '.github/workflows/reusable-audit.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-build-dist.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-check-misc.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-check-rust.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-coverage-rust.yml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.2.0'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-lint-misc.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-lint-rust.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/reusable-test-rust.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@v1'
-        - 'jdx/mise-action@v5.7.1'
+        - 'jdx/mise-action@v5.8.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/rust-next.yml': []
 dependencies:
@@ -96,9 +96,9 @@ dependencies:
         commit: 'sha1-d915a31d3cb64096b97269d1c7dd6373c82e7d31'
         owner_id: 1940490
         repo_id: 260749683
-    'jdx/mise-action@v5.7.1':
-        ref: 'v5.7.1'
-        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
+    'jdx/mise-action@v5.8.0':
+        ref: 'v5.8.0'
+        commit: 'sha1-52c224d3fd1306f28093070a2459b5ad26d3fcf7'
         owner_id: 216188
         repo_id: 738284564
     'rust-lang/crates-io-auth-action@v1.0.6':
