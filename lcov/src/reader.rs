@@ -30,11 +30,8 @@ impl<B> Reader<B> {
     /// # Examples
     ///
     /// ```rust
-    /// use std::{fs::File, io::BufReader};
-    ///
     /// use lcov::Reader;
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
     /// let input = "\
     /// TN:test_name
     /// SF:/path/to/source/file.rs
@@ -47,9 +44,6 @@ impl<B> Reader<B> {
     /// ";
     ///
     /// let reader = Reader::new(input.as_bytes());
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
     /// ```
     pub fn new(buf: B) -> Self
     where
@@ -74,12 +68,9 @@ impl Reader<BufReader<File>> {
     ///
     /// ```rust
     /// use lcov::Reader;
-    /// #
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// let reader = Reader::open_file("report.info")?;
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    ///
+    /// let reader = Reader::open_file("tests/fixtures/report.info")?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn open_file<P>(path: P) -> Result<Self, io::Error>
     where
@@ -104,17 +95,16 @@ pub enum Error {
     /// # Examples
     ///
     /// ```rust
-    /// # fn main() {
     /// use lcov::{Reader, reader::Error as ReadError, record::ParseRecordError};
     /// let mut reader = Reader::new("FOO:1,2".as_bytes());
+    /// let result = reader.next();
     /// assert!(matches!(
-    ///     reader.next(),
+    ///     result,
     ///     Some(Err(ReadError::ParseRecord(
     ///         1,
     ///         ParseRecordError::UnknownRecord
     ///     )))
     /// ));
-    /// # }
     /// ```
     #[error("invalid record syntax at line {}: {}", _0, _1)]
     ParseRecord(u32, #[source] ParseRecordError),

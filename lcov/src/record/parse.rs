@@ -14,7 +14,9 @@ pub enum ParseRecordKindError {
     /// use lcov::{RecordKind, record::ParseRecordKindError};
     /// assert_eq!(
     ///     "FOO".parse::<RecordKind>(),
-    ///     Err(ParseRecordKindError::UnknownRecordKind { kind: "FOO".to_owned() })
+    ///     Err(ParseRecordKindError::UnknownRecordKind {
+    ///         kind: "FOO".to_owned()
+    ///     })
     /// );
     /// ```
     #[error("unknown record kind: {kind:?}")]
@@ -92,13 +94,12 @@ pub enum ParseRecordError {
     /// # Examples
     ///
     /// ```rust
-    /// # fn main() {
     /// use lcov::{Record, record::ParseRecordError};
+    /// let result = "LH:foo".parse::<Record>();
     /// assert!(matches!(
-    ///     "LH:foo".parse::<Record>(),
+    ///     result,
     ///     Err(ParseRecordError::ParseIntError("hit", _))
     /// ));
-    /// # }
     /// ```
     #[error("invalid value of field `{}`: {}", _0, _1)]
     ParseIntError(&'static str, #[source] ParseIntError),

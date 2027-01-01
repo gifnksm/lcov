@@ -164,6 +164,33 @@ fn merge_report() {
 }
 
 #[test]
+fn parse_report_merges_duplicate_sections() {
+    // Reproduces the section overwrite in https://github.com/gifnksm/lcov/issues/264.
+    let input = indoc! {"
+        TN:test
+        SF:foo.c
+        DA:1,2
+        DA:2,1
+        end_of_record
+        TN:test
+        SF:foo.c
+        DA:1,3
+        end_of_record
+    "};
+    let expected = indoc! {"
+        TN:test
+        SF:foo.c
+        DA:1,5
+        DA:2,1
+        end_of_record
+    "};
+
+    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let expected = Report::from_reader(Reader::new(expected.as_bytes())).expect("parse expected");
+    assert_eq!(report, expected);
+}
+
+#[test]
 fn merge_report_saturates_line_count() {
     // Reproduces the line count overflow in https://github.com/gifnksm/lcov/issues/247.
     let input = formatdoc! {

@@ -9,13 +9,18 @@ use std::{
     path::Path,
 };
 
-pub use self::error::{MergeError, ParseError};
+pub use self::{
+    error::{MergeError, ParseError},
+    options::{MergeOptions, ParseOptions},
+};
 use self::{parser::Parser, section::Sections};
 use super::{Reader, Record, RecordKind, reader::Error as ReadError};
 
 #[macro_use]
 mod parser;
 mod error;
+mod helper;
+mod options;
 pub mod section;
 
 /// An accumulated coverage information from some LCOV tracefiles.
@@ -29,22 +34,19 @@ pub mod section;
 /// ```rust
 /// use lcov::Report;
 ///
-/// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
 /// let mut report = Report::new();
 ///
 /// // Merges a first file.
-/// report.merge(Report::from_file("report_a.info")?)?;
+/// report.merge(Report::from_file("tests/fixtures/report.init.info")?)?;
 ///
 /// // Merges a second file.
-/// report.merge(Report::from_file("report_b.info")?)?;
+/// report.merge(Report::from_file("tests/fixtures/report.run.info")?)?;
 ///
 /// // Outputs the merge result in LCOV tracefile format.
 /// for record in report.into_records() {
 ///     println!("{}", record);
 /// }
-/// # Ok(())
-/// # }
-/// # fn main() {}
+/// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 #[non_exhaustive]
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
@@ -67,21 +69,95 @@ impl Report {
         Self::default()
     }
 
-    /// Creates a report from LCOV record reader.
+    /// Reads LCOV records into a report using the given options.
+    ///
+    /// Sections with the same test name and source file are merged using
+    /// [`ParseOptions::merge_options`].
     ///
     /// # Errors
     ///
-    /// Returns [`ParseError::Read`] if the reader yields an error,
-    /// [`ParseError::UnexpectedRecord`] if a test name appears before the current
-    /// section ends, or [`ParseError::UnexpectedEof`] if the input ends inside a
-    /// section.
+    /// Returns a [`ParseError`] if reading or parsing fails, or if the merge options
+    /// reject a conflict or execution count overflow.
+    ///
+    /// # Examples
+    ///
+    /// Merge two sections for the same test and source file while reading.
+    ///
+    /// ```rust
+    /// use lcov::{Reader, Record, Report, report::ParseOptions};
+    ///
+    /// let input = "\
+    /// TN:run
+    /// SF:foo.c
+    /// DA:1,2
+    /// end_of_record
+    /// TN:run
+    /// SF:foo.c
+    /// DA:1,3
+    /// end_of_record
+    /// ";
+    /// let reader = Reader::new(input.as_bytes());
+    /// let report = Report::from_reader_with_options(reader, &ParseOptions::STRICT)?;
+    /// assert!(report.into_records().any(|record| matches!(
+    ///     record,
+    ///     Record::LineData {
+    ///         line: 1,
+    ///         count: 5,
+    ///         ..
+    ///     }
+    /// )));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_reader_with_options<I, E>(
+        iter: I,
+        options: &ParseOptions,
+    ) -> Result<Self, ParseError>
+    where
+        I: IntoIterator<Item = Result<Record, E>>,
+        E: Into<ReadError>,
+    {
+        let merge_options = &options.merge_options;
+
+        let mut parser = Parser::new(iter.into_iter().map(|item| item.map_err(Into::into)));
+        let mut test_name = None;
+        let mut sections = Sections::new();
+
+        while parser.peek().map_err(ParseError::Read)?.is_some() {
+            // Sometimes, lcov emits TN: records multiple times, so skip the first TN: record.
+            while let Some(tn) = eat_if_matches!(parser, Record::TestName { name } => name) {
+                test_name = Some(tn);
+            }
+
+            // Sometimes, lcov emit extra TN: records at the end of the tracefile.
+            if parser.peek().map_err(ParseError::Read)?.is_none() {
+                break;
+            }
+
+            let Some((key, value)) =
+                section::parse(test_name.as_deref(), &mut parser, merge_options)?
+            else {
+                continue;
+            };
+
+            helper::merge_entry(&mut sections, key, value, merge_options)
+                .map_err(MergeError::to_parse_error)?;
+        }
+        let report = Report { sections };
+        Ok(report)
+    }
+
+    /// Reads LCOV records into a report using [`ParseOptions::DEFAULT`].
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`ParseError`] if reading or parsing fails, or if function start lines
+    /// or line checksums conflict.
     ///
     /// # Examples
     ///
     /// ```rust
     /// use lcov::{Reader, Report};
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
     /// let input = "\
     /// TN:test_name
     /// SF:/path/to/source/file.rs
@@ -94,23 +170,44 @@ impl Report {
     /// ";
     /// let reader = Reader::new(input.as_bytes());
     /// let report = Report::from_reader(reader)?;
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn from_reader<I, E>(iter: I) -> Result<Self, ParseError>
     where
         I: IntoIterator<Item = Result<Record, E>>,
         E: Into<ReadError>,
     {
-        let mut parser = Parser::new(iter.into_iter().map(|item| item.map_err(Into::into)));
-        let report = Report {
-            sections: section::parse(&mut parser)?,
-        };
-        Ok(report)
+        let options = ParseOptions::DEFAULT;
+        Self::from_reader_with_options(iter, &options)
     }
 
-    /// Creates a report from LCOV tracefile.
+    /// Reads an LCOV tracefile into a report using the given options.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ParseError::Read`] if the file cannot be opened, or any error from
+    /// [`Self::from_reader_with_options`].
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lcov::{Report, report::ParseOptions};
+    ///
+    /// let report =
+    ///     Report::from_file_with_options("tests/fixtures/report.info", &ParseOptions::LOOSE)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn from_file_with_options<P>(path: P, options: &ParseOptions) -> Result<Self, ParseError>
+    where
+        P: AsRef<Path>,
+    {
+        let reader = Reader::open_file(path)
+            .map_err(ReadError::Io)
+            .map_err(ParseError::Read)?;
+        Self::from_reader_with_options(reader, options)
+    }
+
+    /// Reads an LCOV tracefile into a report using [`ParseOptions::DEFAULT`].
     ///
     /// # Errors
     ///
@@ -122,23 +219,43 @@ impl Report {
     /// ```rust
     /// use lcov::Report;
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// let report = Report::from_file("report.info")?;
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// let report = Report::from_file("tests/fixtures/report.info")?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn from_file<P>(path: P) -> Result<Self, ParseError>
     where
         P: AsRef<Path>,
     {
-        let reader = Reader::open_file(path)
-            .map_err(ReadError::Io)
-            .map_err(ParseError::Read)?;
-        Self::from_reader(reader)
+        Self::from_file_with_options(path, &ParseOptions::DEFAULT)
     }
 
-    /// Merges a report into `self`.
+    /// Merges another report into this report using the given options.
+    ///
+    /// # Errors
+    ///
+    /// Depending on the options, returns a [`MergeError`] for conflicting function
+    /// start lines, conflicting line checksums, or execution count overflow. On error,
+    /// this report may already contain changes from the merge.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use lcov::{Report, report::MergeOptions};
+    ///
+    /// let mut report = Report::from_file("tests/fixtures/report.init.info")?;
+    /// let incoming = Report::from_file("tests/fixtures/report.run.info")?;
+    /// report.merge_with_options(incoming, &MergeOptions::STRICT)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn merge_with_options(
+        &mut self,
+        other: Self,
+        options: &MergeOptions,
+    ) -> Result<(), MergeError> {
+        self.sections.merge_value(other.sections, options)
+    }
+
+    /// Merges a report into `self` using [`MergeOptions::CHECK_CONSISTENCY`].
     ///
     /// # Errors
     ///
@@ -152,33 +269,27 @@ impl Report {
     /// ```rust
     /// use lcov::Report;
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// let mut report = Report::from_file("report1.info")?;
-    /// report.merge(Report::from_file("report2.info")?)?;
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// let mut report = Report::from_file("tests/fixtures/report.init.info")?;
+    /// report.merge(Report::from_file("tests/fixtures/report.run.info")?)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn merge(&mut self, other: Self) -> Result<(), MergeError> {
-        self.sections.merge_checked(other.sections)
+        self.merge_with_options(other, &MergeOptions::CHECK_CONSISTENCY)
     }
 
-    /// Merges a report into `self` with ignoring an Errors.
+    /// Merges a report into `self` using [`MergeOptions::LOOSE`].
     ///
     /// # Examples
     ///
     /// ```rust
     /// use lcov::Report;
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// let mut report = Report::from_file("report1.info")?;
-    /// report.merge_lossy(Report::from_file("report2.info")?);
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// let mut report = Report::from_file("tests/fixtures/report.init.info")?;
+    /// report.merge_lossy(Report::from_file("tests/fixtures/report.run.info")?);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn merge_lossy(&mut self, other: Self) {
-        self.sections.merge_lossy(other.sections);
+        let _ = self.merge_with_options(other, &MergeOptions::LOOSE);
     }
 
     /// Creates an iterator over the report’s [LCOV records][Record].
@@ -188,15 +299,12 @@ impl Report {
     /// ```rust
     /// use lcov::Report;
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// let mut report = Report::from_file("report.info")?;
+    /// let mut report = Report::from_file("tests/fixtures/report.info")?;
     /// // ... Manipulate report
     /// for record in report.into_records() {
     ///     println!("{}", record);
     /// }
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     #[must_use]
     pub fn into_records(self) -> IntoRecords {
@@ -231,36 +339,24 @@ impl Iterator for IntoRecords {
     }
 }
 
-trait Merge {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError>;
-    fn merge_lossy(&mut self, other: Self);
+trait MergeValue {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError>;
 }
 
-impl<K, V> Merge for BTreeMap<K, V>
+impl<K, V> MergeValue for BTreeMap<K, V>
 where
     K: Ord,
-    V: Merge,
+    V: MergeValue,
 {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError> {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
         for (key, value) in other {
             match self.entry(key) {
                 Entry::Vacant(e) => {
                     e.insert(value);
                 }
-                Entry::Occupied(mut e) => e.get_mut().merge_checked(value)?,
+                Entry::Occupied(mut e) => e.get_mut().merge_value(value, options)?,
             }
         }
         Ok(())
-    }
-
-    fn merge_lossy(&mut self, other: Self) {
-        for (key, value) in other {
-            match self.entry(key) {
-                Entry::Vacant(e) => {
-                    e.insert(value);
-                }
-                Entry::Occupied(mut e) => e.get_mut().merge_lossy(value),
-            }
-        }
     }
 }

@@ -20,42 +20,7 @@ use crate::report::section;
 /// This filter is useful for measuring the coverage of the part changed by a
 /// specific commit.
 ///
-/// # Examples
-///
-/// ```rust
-/// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
-///
-/// use lcov::{
-///     Report,
-///     filter::{FilterMap, LineNum},
-/// };
-///
-/// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-/// // Creates a `Report` from file.
-/// let mut report = Report::from_file("report.info")?;
-///
-/// // Setup the filter.
-/// let mut filter = HashMap::new();
-/// filter.insert(
-///     PathBuf::from("foo.rs"),
-///     LineNum::from_iter([0..5, 10..20].iter().cloned()),
-/// );
-///
-/// // Filters the coverage information.
-/// report.sections.filter_map(|(key, mut value)| {
-///     filter.get(&key.source_file).and_then(|filter| {
-///         filter.apply(&mut value);
-///         if value.is_empty() {
-///             None
-///         } else {
-///             Some((key, value))
-///         }
-///     })
-/// });
-/// # Ok(())
-/// # }
-/// # fn main() {}
-/// ```
+/// See [`LineNum::apply`] for an example of filtering a report.
 ///
 /// [`Section`]: ../../report/section/index.html
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
@@ -107,13 +72,17 @@ impl LineNum {
     /// use std::{collections::HashMap, iter::FromIterator, path::PathBuf};
     ///
     /// use lcov::{
-    ///     Report,
+    ///     Reader, Report,
     ///     filter::{FilterMap, LineNum},
     /// };
     ///
-    /// # fn foo() -> Result<(), Box<dyn std::error::Error>> {
-    /// // Creates a `Report` from file.
-    /// let mut report = Report::from_file("report.info")?;
+    /// let input = "\
+    /// SF:foo.rs
+    /// DA:1,1
+    /// DA:8,1
+    /// end_of_record
+    /// ";
+    /// let mut report = Report::from_reader(Reader::new(input.as_bytes()))?;
     ///
     /// // Setup the filter.
     /// let mut filter = HashMap::new();
@@ -133,9 +102,7 @@ impl LineNum {
     ///         }
     ///     })
     /// });
-    /// # Ok(())
-    /// # }
-    /// # fn main() {}
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn apply(&self, section: &mut section::Value) {
         let mut functions = mem::take(&mut section.functions)
