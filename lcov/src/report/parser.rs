@@ -1,9 +1,6 @@
 use super::ReadError;
 
 macro_rules! eat_if_matches {
-    ($parser: expr, $p: pat) => {
-        eat_if_matches!($parser, $p => {})
-    };
     ($parser: expr, $p: pat => $body: expr) => {
         match $parser.pop().map_err(ParseError::Read)? {
             Some($p) => Some($body),
