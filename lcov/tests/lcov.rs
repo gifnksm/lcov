@@ -3,14 +3,13 @@
 use std::{
     collections::HashMap,
     fs::{self, File},
-    io::{self, BufRead, BufReader, Write},
+    io::{self, BufReader, Write},
     iter::FromIterator,
     path::{Path, PathBuf},
 };
 
-use indoc::{formatdoc, indoc};
 use lcov::{
-    Reader, Record, Report,
+    Reader, Report,
     filter::{FilterMap, LineNum},
 };
 
@@ -34,25 +33,7 @@ fn check_report_same(report1: Report, report2: Report) {
 }
 
 #[test]
-fn is_identical_parse() {
-    fn execute() -> Result<(), Error> {
-        for entry in glob::glob(FIXTURE_GLOB)? {
-            let file = File::open(entry?)?;
-            let reader = BufReader::new(file);
-            for line in reader.lines() {
-                let line = line?;
-                let rec = line.parse::<Record>()?;
-                assert_eq!(line, rec.to_string());
-            }
-        }
-        Ok(())
-    }
-
-    execute().expect("error");
-}
-
-#[test]
-fn is_identical_reader() {
+fn reader_round_trips_fixture_text() {
     fn execute() -> Result<(), Error> {
         for entry in glob::glob(FIXTURE_GLOB)? {
             let input = fs::read_to_string(entry?)?;
@@ -71,7 +52,7 @@ fn is_identical_reader() {
 }
 
 #[test]
-fn is_identical_report() {
+fn report_round_trips_through_records() {
     fn execute() -> Result<(), Error> {
         for entry in glob::glob(FIXTURE_GLOB)? {
             let reader = Reader::open_file(entry?)?;
@@ -91,54 +72,7 @@ fn is_identical_report() {
 }
 
 #[test]
-fn report_recomputes_coverage_totals() {
-    let input = indoc! {"
-        SF:example.c
-        FNDA:1,first
-        FNDA:2,second
-        FNDA:0,third
-        BRDA:1,0,0,1
-        BRDA:1,0,1,2
-        BRDA:1,0,2,0
-        BRDA:1,0,3,-
-        DA:1,1
-        DA:2,2
-        DA:3,0
-        FNH:0
-        BRH:0
-        LH:0
-        end_of_record
-    "};
-    let report = input.parse::<Report>().unwrap();
-    let totals = report
-        .into_records()
-        .filter(|record| {
-            matches!(
-                record,
-                Record::FunctionsFound { .. }
-                    | Record::FunctionsHit { .. }
-                    | Record::BranchesFound { .. }
-                    | Record::BranchesHit { .. }
-                    | Record::LinesFound { .. }
-                    | Record::LinesHit { .. }
-            )
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(
-        totals,
-        [
-            Record::FunctionsFound { found: 3 },
-            Record::FunctionsHit { hit: 2 },
-            Record::BranchesFound { found: 4 },
-            Record::BranchesHit { hit: 2 },
-            Record::LinesFound { found: 3 },
-            Record::LinesHit { hit: 2 },
-        ],
-    );
-}
-
-#[test]
-fn merge_report() {
+fn merges_fixtures_into_expected_report() {
     fn execute() -> Result<(), Error> {
         for merged_file in &["report_checksum.info", "report.info"] {
             let merged_file = PathBuf::from(merged_file);
@@ -164,174 +98,7 @@ fn merge_report() {
 }
 
 #[test]
-fn parse_report_merges_duplicate_sections() {
-    // Reproduces the section overwrite in https://github.com/gifnksm/lcov/issues/264.
-    let input = indoc! {"
-        TN:test
-        SF:foo.c
-        DA:1,2
-        DA:2,1
-        end_of_record
-        TN:test
-        SF:foo.c
-        DA:1,3
-        end_of_record
-    "};
-    let expected = indoc! {"
-        TN:test
-        SF:foo.c
-        DA:1,5
-        DA:2,1
-        end_of_record
-    "};
-
-    let report = input.parse::<Report>().expect("parse report");
-    let expected = expected.parse::<Report>().expect("parse expected");
-    assert_eq!(report, expected);
-}
-
-#[test]
-fn merge_report_saturates_line_count() {
-    // Reproduces the line count overflow in https://github.com/gifnksm/lcov/issues/247.
-    let input = formatdoc! {
-        "
-            TN:
-            SF:a.rs
-            DA:1,{}
-            end_of_record
-        ",
-        u64::MAX,
-    };
-    let increment = indoc! {
-        "
-            TN:
-            SF:a.rs
-            DA:1,1
-            end_of_record
-        ",
-    };
-    let expected = input.parse::<Report>().expect("parse report");
-    let increment = increment.parse::<Report>().expect("parse increment");
-
-    let mut report = expected.clone();
-    report.merge(increment).expect("merge reports");
-
-    check_report_same(report, expected);
-}
-
-#[test]
-fn merge_report_saturates_branch_count() {
-    // Reproduces the branch count overflow in https://github.com/gifnksm/lcov/issues/247.
-    let input = formatdoc! {
-        "
-            TN:
-            SF:a.rs
-            BRDA:1,0,0,{}
-            end_of_record
-        ",
-        u64::MAX,
-    };
-    let increment = indoc! {
-        "
-            TN:
-            SF:a.rs
-            BRDA:1,0,0,1
-            end_of_record
-        "
-    };
-    let expected = input.parse::<Report>().expect("parse report");
-    let increment = increment.parse::<Report>().expect("parse increment");
-
-    let mut report = expected.clone();
-    report.merge(increment).expect("merge reports");
-
-    check_report_same(report, expected);
-}
-
-#[test]
-fn merge_report_saturates_function_count() {
-    let input = formatdoc! {
-        "
-            TN:
-            SF:a.rs
-            FN:1,f
-            FNDA:{},f
-            end_of_record
-        ",
-        u64::MAX,
-    };
-    let increment = indoc! {
-        "
-            TN:
-            SF:a.rs
-            FN:1,f
-            FNDA:1,f
-            end_of_record
-        "
-    };
-    let expected = input.parse::<Report>().expect("parse report");
-    let increment = increment.parse::<Report>().expect("parse increment");
-
-    let mut report = expected.clone();
-    report.merge(increment).expect("merge reports");
-
-    check_report_same(report, expected);
-}
-
-#[test]
-fn parse_report_preserves_function_count_before_definition() {
-    // Reproduces the function count reset in https://github.com/gifnksm/lcov/issues/265.
-    let input = indoc! {"
-        SF:foo.c
-        FNDA:7,foo
-        FN:1,foo
-        end_of_record
-    "};
-
-    let report = input.parse::<Report>().expect("parse report");
-    let function_data = report
-        .into_records()
-        .find(|record| matches!(record, Record::FunctionData { .. }));
-
-    assert_eq!(
-        function_data,
-        Some(Record::FunctionData {
-            name: "foo".into(),
-            count: 7,
-        })
-    );
-}
-
-#[test]
-fn parse_report_saturates_duplicate_function_counts() {
-    let input = formatdoc! {
-        "
-            TN:
-            SF:a.rs
-            FN:1,f
-            FNDA:{},f
-            FNDA:2,f
-            end_of_record
-        ",
-        u64::MAX - 1,
-    };
-
-    let report = input.parse::<Report>().expect("parse report");
-    let function_data = report
-        .into_records()
-        .find(|record| matches!(record, Record::FunctionData { .. }));
-
-    assert_eq!(
-        function_data,
-        Some(Record::FunctionData {
-            name: "f".into(),
-            count: u64::MAX,
-        })
-    );
-}
-
-#[test]
-fn line_filter() {
+fn filters_fixture_report_by_source_line_ranges() {
     fn execute() -> Result<(), Error> {
         let mut filter = HashMap::new();
         filter.insert(
@@ -369,26 +136,4 @@ fn line_filter() {
     }
 
     execute().expect("error");
-}
-
-#[test]
-fn report_ignores_blank_lines() {
-    let input = "\
-SF:./lib/solargraph/rails/annotations/class.rb
-
-BRF:0
-BRH:0
-end_of_record
-";
-    let expected_input = "\
-SF:./lib/solargraph/rails/annotations/class.rb
-BRF:0
-BRH:0
-end_of_record
-";
-
-    let report = input.parse::<Report>().expect("parse report");
-    let expected = expected_input.parse::<Report>().expect("parse report");
-
-    assert_eq!(report, expected);
 }

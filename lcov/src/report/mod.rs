@@ -23,6 +23,8 @@ mod error;
 mod helper;
 mod options;
 pub mod section;
+#[cfg(test)]
+mod tests;
 
 /// An accumulated coverage information from some LCOV tracefiles.
 ///
