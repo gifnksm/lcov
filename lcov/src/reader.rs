@@ -90,6 +90,7 @@ impl Reader<BufReader<File>> {
 }
 
 /// All possible errors that can occur when reading LCOV tracefile.
+#[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// An error indicating that I/O operation failed.

@@ -15,6 +15,7 @@ pub type Lines = BTreeMap<Key, Value>;
 /// This struct is used as a key of [`Lines`].
 ///
 /// [`Lines`]: ./type.Lines.html
+#[expect(clippy::exhaustive_structs)]
 #[derive(Debug, Copy, Clone, Hash, Ord, PartialOrd, Eq, PartialEq)]
 pub struct Key {
     /// Line number.
@@ -26,6 +27,7 @@ pub struct Key {
 /// This struct is used as a value of [`Lines`].
 ///
 /// [`Lines`]: ./type.Lines.html
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, Eq, PartialEq)]
 pub struct Value {
     /// Execution count.

@@ -3,8 +3,26 @@ use std::{num::ParseIntError, path::PathBuf, str::FromStr};
 use super::{Record, RecordKind};
 
 /// All possible errors that can occur when parsing LCOV record kind.
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
-pub struct ParseRecordKindError;
+#[non_exhaustive]
+#[derive(Debug, Clone, Eq, PartialEq, thiserror::Error)]
+pub enum ParseRecordKindError {
+    /// An error indicating that the unknown record kind is found in the input.
+    ///
+    /// # Example
+    ///
+    /// ```rust
+    /// use lcov::{RecordKind, record::ParseRecordKindError};
+    /// assert_eq!(
+    ///     "FOO".parse::<RecordKind>(),
+    ///     Err(ParseRecordKindError::UnknownRecordKind { kind: "FOO".to_owned() })
+    /// );
+    /// ```
+    #[error("unknown record kind: {kind:?}")]
+    UnknownRecordKind {
+        /// The unknown record kind.
+        kind: String,
+    },
+}
 
 impl FromStr for RecordKind {
     type Err = ParseRecordKindError;
@@ -28,7 +46,9 @@ impl FromStr for RecordKind {
             "LF" => LinesFound,
             "LH" => LinesHit,
             "end_of_record" => EndOfRecord,
-            _ => return Err(ParseRecordKindError),
+            _ => {
+                return Err(ParseRecordKindError::UnknownRecordKind { kind: s.to_owned() });
+            }
         };
 
         Ok(kind)
@@ -36,6 +56,7 @@ impl FromStr for RecordKind {
 }
 
 /// All possible errors that can occur when parsing LCOV record.
+#[non_exhaustive]
 #[derive(Debug, Clone, Eq, PartialEq, thiserror::Error)]
 pub enum ParseRecordError {
     /// An error indicating that the field of the record is not found in the input.

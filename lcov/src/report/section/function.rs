@@ -15,6 +15,7 @@ pub type Functions = BTreeMap<Key, Value>;
 /// This struct is used as a key of [`Functions`].
 ///
 /// [`Functions`]: ./type.Functions.html
+#[expect(clippy::exhaustive_structs)]
 #[derive(Debug, Clone, Hash, Ord, PartialOrd, Eq, PartialEq)]
 pub struct Key {
     /// Function name.
@@ -26,6 +27,7 @@ pub struct Key {
 /// This struct is used as a value of [`Functions`].
 ///
 /// [`Functions`]: ./type.Functions.html
+#[non_exhaustive]
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
 pub struct Value {
     /// Line number of function start.

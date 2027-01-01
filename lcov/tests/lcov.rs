@@ -312,8 +312,7 @@ fn line_filter() {
         let mut filter = HashMap::new();
         filter.insert(
             PathBuf::from("/home/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/div.c"),
-            #[allow(clippy::single_range_in_vec_init)]
-            LineNum::from_iter([3..4].iter().cloned()),
+            LineNum::from_iter(std::iter::once(3..4)),
         );
         filter.insert(
             PathBuf::from("/home/nksm/rhq/github.com/gifnksm/lcov/tests/fixtures/src/fizzbuzz.c"),
