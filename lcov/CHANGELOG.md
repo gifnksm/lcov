@@ -18,9 +18,11 @@ The format is based on [Keep a Changelog], and this project adheres to
   `ParseRecordError`, `report::ParseError`, and `report::MergeError` are now
   non-exhaustive. Matches on these enums outside the crate require a catch-all
   arm.
-* **Breaking change.** Struct literals can no longer construct `Report` or
-  `report::section::{Key, Value, branch::Key, function::Value, line::Value}`
-  outside the crate.
+* **Breaking change.** `Report` and
+  `report::section::{Value, branch::Value, function::Value, line::Value}` are now
+  non-exhaustive. Outside the crate, construct a report with `Report::new()` or a
+  value with `Default::default()`, then set the public fields as needed. Use
+  `..` when destructuring these structs.
 * **Breaking change.** `ParseRecordKindError` is now a non-exhaustive enum with
   an `UnknownRecordKind { kind }` variant that carries the unrecognized kind.
   The error implements `Display` and `std::error::Error` and no longer implements
