@@ -109,7 +109,7 @@ fn report_recomputes_coverage_totals() {
         LH:0
         end_of_record
     "};
-    let report = Report::from_reader(Reader::new(input.as_bytes())).unwrap();
+    let report = input.parse::<Report>().unwrap();
     let totals = report
         .into_records()
         .filter(|record| {
@@ -185,8 +185,8 @@ fn parse_report_merges_duplicate_sections() {
         end_of_record
     "};
 
-    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
-    let expected = Report::from_reader(Reader::new(expected.as_bytes())).expect("parse expected");
+    let report = input.parse::<Report>().expect("parse report");
+    let expected = expected.parse::<Report>().expect("parse expected");
     assert_eq!(report, expected);
 }
 
@@ -210,9 +210,8 @@ fn merge_report_saturates_line_count() {
             end_of_record
         ",
     };
-    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
-    let increment =
-        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+    let expected = input.parse::<Report>().expect("parse report");
+    let increment = increment.parse::<Report>().expect("parse increment");
 
     let mut report = expected.clone();
     report.merge(increment).expect("merge reports");
@@ -240,9 +239,8 @@ fn merge_report_saturates_branch_count() {
             end_of_record
         "
     };
-    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
-    let increment =
-        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+    let expected = input.parse::<Report>().expect("parse report");
+    let increment = increment.parse::<Report>().expect("parse increment");
 
     let mut report = expected.clone();
     report.merge(increment).expect("merge reports");
@@ -271,9 +269,8 @@ fn merge_report_saturates_function_count() {
             end_of_record
         "
     };
-    let expected = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
-    let increment =
-        Report::from_reader(Reader::new(increment.as_bytes())).expect("parse increment");
+    let expected = input.parse::<Report>().expect("parse report");
+    let increment = increment.parse::<Report>().expect("parse increment");
 
     let mut report = expected.clone();
     report.merge(increment).expect("merge reports");
@@ -291,7 +288,7 @@ fn parse_report_preserves_function_count_before_definition() {
         end_of_record
     "};
 
-    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let report = input.parse::<Report>().expect("parse report");
     let function_data = report
         .into_records()
         .find(|record| matches!(record, Record::FunctionData { .. }));
@@ -319,7 +316,7 @@ fn parse_report_saturates_duplicate_function_counts() {
         u64::MAX - 1,
     };
 
-    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
+    let report = input.parse::<Report>().expect("parse report");
     let function_data = report
         .into_records()
         .find(|record| matches!(record, Record::FunctionData { .. }));
@@ -390,9 +387,8 @@ BRH:0
 end_of_record
 ";
 
-    let report = Report::from_reader(Reader::new(input.as_bytes())).expect("parse report");
-    let expected =
-        Report::from_reader(Reader::new(expected_input.as_bytes())).expect("parse report");
+    let report = input.parse::<Report>().expect("parse report");
+    let expected = expected_input.parse::<Report>().expect("parse report");
 
     assert_eq!(report, expected);
 }

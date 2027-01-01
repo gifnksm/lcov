@@ -5,7 +5,7 @@
 /// Allow conflicting checksums while keeping the other strict checks enabled.
 ///
 /// ```rust
-/// use lcov::{Reader, Report, report::ParseOptions};
+/// use lcov::{Report, report::ParseOptions};
 ///
 /// let input = "\
 /// SF:foo.c
@@ -17,7 +17,7 @@
 /// ";
 /// let mut options = ParseOptions::STRICT;
 /// options.merge_options.ignore_unmatched_checksum = true;
-/// Report::from_reader_with_options(Reader::new(input.as_bytes()), &options)?;
+/// Report::from_str_with_options(input, &options)?;
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 #[non_exhaustive]
@@ -28,8 +28,7 @@ pub struct ParseOptions {
 }
 
 impl ParseOptions {
-    /// The settings used by [`Report::from_reader`](super::Report::from_reader) and
-    /// [`Report::from_file`](super::Report::from_file).
+    /// The settings used when reading a report without specifying options.
     pub const DEFAULT: Self = Self::CHECK_CONSISTENCY;
 
     /// Apply strict validation while reading a report.
@@ -65,7 +64,7 @@ impl ParseOptions {
 /// Use loose merging to accept different start lines for the same function.
 ///
 /// ```rust
-/// use lcov::{Reader, Report, report::MergeOptions};
+/// use lcov::{Report, report::MergeOptions};
 ///
 /// let first = "\
 /// SF:foo.c
@@ -79,8 +78,8 @@ impl ParseOptions {
 /// FNDA:3,foo
 /// end_of_record
 /// ";
-/// let mut report = Report::from_reader(Reader::new(first.as_bytes()))?;
-/// let incoming = Report::from_reader(Reader::new(second.as_bytes()))?;
+/// let mut report = first.parse::<Report>()?;
+/// let incoming = second.parse::<Report>()?;
 /// report.merge_with_options(incoming, &MergeOptions::LOOSE)?;
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```

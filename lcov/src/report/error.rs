@@ -12,8 +12,8 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::ParseError};
-    /// let result = Report::from_reader(Reader::new("FOO:1,2,3".as_bytes()));
+    /// use lcov::{Report, report::ParseError};
+    /// let result = Report::from_bytes(b"FOO:1,2,3");
     /// assert!(matches!(result, Err(ParseError::Read(_))));
     /// ```
     #[error("failed to read record: {_0}")]
@@ -27,13 +27,13 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, RecordKind, Report, report::ParseError};
+    /// use lcov::{RecordKind, Report, report::ParseError};
     /// let input = "\
     /// TN:test_name
     /// SF:/usr/include/stdio.h
     /// TN:next_test
     /// ";
-    /// let result = Report::from_reader(Reader::new(input.as_bytes()));
+    /// let result = input.parse::<Report>();
     /// assert!(matches!(
     ///     result,
     ///     Err(ParseError::UnexpectedRecord {
@@ -58,12 +58,12 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::ParseError};
+    /// use lcov::{Report, report::ParseError};
     /// let input = "\
     /// TN:test_name
     /// SF:/usr/include/stdio.h
     /// ";
-    /// let result = Report::from_reader(Reader::new(input.as_bytes()));
+    /// let result = input.parse::<Report>();
     /// assert!(matches!(result, Err(ParseError::UnexpectedEof)));
     /// ```
     #[error("unexpected end of file")]
@@ -74,7 +74,7 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::ParseError};
+    /// use lcov::{Report, report::ParseError};
     ///
     /// let input = "\
     /// SF:foo.c
@@ -84,7 +84,7 @@ pub enum ParseError {
     /// FN:4,foo
     /// end_of_record
     /// ";
-    /// let result = Report::from_reader(Reader::new(input.as_bytes()));
+    /// let result = input.parse::<Report>();
     /// assert!(matches!(result, Err(ParseError::UnmatchedFunctionLine)));
     /// ```
     #[error("unmatched start line of function")]
@@ -96,7 +96,7 @@ pub enum ParseError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::ParseError};
+    /// use lcov::{Report, report::ParseError};
     ///
     /// let input = "\
     /// SF:foo.c
@@ -104,7 +104,7 @@ pub enum ParseError {
     /// DA:1,3,second
     /// end_of_record
     /// ";
-    /// let result = Report::from_reader(Reader::new(input.as_bytes()));
+    /// let result = input.parse::<Report>();
     /// assert!(matches!(result, Err(ParseError::UnmatchedChecksum)));
     /// ```
     #[error("unmatched checksum")]
@@ -116,7 +116,7 @@ pub enum ParseError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{ParseError, ParseOptions},
     /// };
     ///
@@ -130,8 +130,7 @@ pub enum ParseError {
     /// ",
     ///     u64::MAX
     /// );
-    /// let reader = Reader::new(input.as_bytes());
-    /// let result = Report::from_reader_with_options(reader, &ParseOptions::STRICT);
+    /// let result = Report::from_str_with_options(&input, &ParseOptions::STRICT);
     /// assert!(matches!(result, Err(ParseError::FunctionCountOverflow)));
     /// ```
     #[error("overflow occurred while merging function counts")]
@@ -143,7 +142,7 @@ pub enum ParseError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{ParseError, ParseOptions},
     /// };
     ///
@@ -158,8 +157,7 @@ pub enum ParseError {
     /// ",
     ///     u64::MAX
     /// );
-    /// let reader = Reader::new(input.as_bytes());
-    /// let result = Report::from_reader_with_options(reader, &ParseOptions::STRICT);
+    /// let result = Report::from_str_with_options(&input, &ParseOptions::STRICT);
     /// assert!(matches!(result, Err(ParseError::BranchCountOverflow)));
     /// ```
     #[error("overflow occurred while merging branch counts")]
@@ -171,7 +169,7 @@ pub enum ParseError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{ParseError, ParseOptions},
     /// };
     ///
@@ -186,8 +184,7 @@ pub enum ParseError {
     /// ",
     ///     u64::MAX
     /// );
-    /// let reader = Reader::new(input.as_bytes());
-    /// let result = Report::from_reader_with_options(reader, &ParseOptions::STRICT);
+    /// let result = Report::from_str_with_options(&input, &ParseOptions::STRICT);
     /// assert!(matches!(result, Err(ParseError::LineCountOverflow)));
     /// ```
     #[error("overflow occurred while merging line counts")]
@@ -205,7 +202,7 @@ pub enum MergeError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::MergeError};
+    /// use lcov::{Report, report::MergeError};
     /// let input1 = "\
     /// TN:test_name
     /// SF:foo.c
@@ -218,8 +215,8 @@ pub enum MergeError {
     /// FN:4,foo
     /// end_of_record
     /// ";
-    /// let mut report1 = Report::from_reader(Reader::new(input1.as_bytes()))?;
-    /// let report2 = Report::from_reader(Reader::new(input2.as_bytes()))?;
+    /// let mut report1 = input1.parse::<Report>()?;
+    /// let report2 = input2.parse::<Report>()?;
     /// let result = report1.merge(report2);
     /// assert!(matches!(result, Err(MergeError::UnmatchedFunctionLine)));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
@@ -234,7 +231,7 @@ pub enum MergeError {
     /// # Examples
     ///
     /// ```rust
-    /// use lcov::{Reader, Report, report::MergeError};
+    /// use lcov::{Report, report::MergeError};
     /// let input1 = "\
     /// TN:test_name
     /// SF:foo.c
@@ -247,8 +244,8 @@ pub enum MergeError {
     /// DA:4,4,invalid_checksum
     /// end_of_record
     /// ";
-    /// let mut report1 = Report::from_reader(Reader::new(input1.as_bytes()))?;
-    /// let report2 = Report::from_reader(Reader::new(input2.as_bytes()))?;
+    /// let mut report1 = input1.parse::<Report>()?;
+    /// let report2 = input2.parse::<Report>()?;
     /// let result = report1.merge(report2);
     /// assert!(matches!(result, Err(MergeError::UnmatchedChecksum)));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
@@ -262,7 +259,7 @@ pub enum MergeError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{MergeError, MergeOptions},
     /// };
     ///
@@ -281,8 +278,8 @@ pub enum MergeError {
     /// FNDA:1,foo
     /// end_of_record
     /// ";
-    /// let mut report = Report::from_reader(Reader::new(first.as_bytes()))?;
-    /// let incoming = Report::from_reader(Reader::new(second.as_bytes()))?;
+    /// let mut report = first.parse::<Report>()?;
+    /// let incoming = second.parse::<Report>()?;
     /// let result = report.merge_with_options(incoming, &MergeOptions::STRICT);
     /// assert!(matches!(result, Err(MergeError::FunctionCountOverflow)));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
@@ -296,7 +293,7 @@ pub enum MergeError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{MergeError, MergeOptions},
     /// };
     ///
@@ -313,8 +310,8 @@ pub enum MergeError {
     /// BRDA:1,0,0,1
     /// end_of_record
     /// ";
-    /// let mut report = Report::from_reader(Reader::new(first.as_bytes()))?;
-    /// let incoming = Report::from_reader(Reader::new(second.as_bytes()))?;
+    /// let mut report = first.parse::<Report>()?;
+    /// let incoming = second.parse::<Report>()?;
     /// let result = report.merge_with_options(incoming, &MergeOptions::STRICT);
     /// assert!(matches!(result, Err(MergeError::BranchCountOverflow)));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
@@ -328,7 +325,7 @@ pub enum MergeError {
     ///
     /// ```rust
     /// use lcov::{
-    ///     Reader, Report,
+    ///     Report,
     ///     report::{MergeError, MergeOptions},
     /// };
     ///
@@ -345,8 +342,8 @@ pub enum MergeError {
     /// DA:1,1
     /// end_of_record
     /// ";
-    /// let mut report = Report::from_reader(Reader::new(first.as_bytes()))?;
-    /// let incoming = Report::from_reader(Reader::new(second.as_bytes()))?;
+    /// let mut report = first.parse::<Report>()?;
+    /// let incoming = second.parse::<Report>()?;
     /// let result = report.merge_with_options(incoming, &MergeOptions::STRICT);
     /// assert!(matches!(result, Err(MergeError::LineCountOverflow)));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
