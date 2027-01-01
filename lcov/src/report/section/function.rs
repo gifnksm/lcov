@@ -5,7 +5,8 @@
 //! [`Functions`]: ./type.Functions.html
 use std::{collections::BTreeMap, iter};
 
-use super::{Merge, MergeError, Record};
+use super::{MergeError, MergeValue, Record};
+use crate::report::{MergeOptions, helper};
 
 /// A map of coverage information about functions.
 pub type Functions = BTreeMap<Key, Value>;
@@ -36,25 +37,21 @@ pub struct Value {
     pub count: u64,
 }
 
-impl Merge for Value {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError> {
-        if let Some(start_line) = other.start_line.as_ref() {
-            if let Some(my_start_line) = self.start_line.as_ref() {
-                if start_line != my_start_line {
-                    return Err(MergeError::UnmatchedFunctionLine);
-                }
-            }
-        }
-        // Don't check end_line. The value may differ between tracefiles.
-        self.merge_lossy(other);
-        Ok(())
-    }
-
-    fn merge_lossy(&mut self, other: Self) {
+impl MergeValue for Value {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
         if other.start_line.is_some() {
+            if !options.ignore_unmatched_function_line
+                && self.start_line.is_some()
+                && self.start_line != other.start_line
+            {
+                return Err(MergeError::UnmatchedFunctionLine);
+            }
+
             self.start_line = other.start_line;
         }
-        self.count = u64::saturating_add(self.count, other.count);
+        self.count = helper::add_u64(self.count, other.count, options)
+            .map_err(|()| MergeError::FunctionCountOverflow)?;
+        Ok(())
     }
 }
 

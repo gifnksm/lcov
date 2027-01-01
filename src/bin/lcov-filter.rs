@@ -9,12 +9,16 @@ use std::{
 };
 
 use clap::Parser;
-use lcov::Report;
+use lcov::{Report, report::ParseOptions};
 use regex::Regex;
 
 #[derive(Debug, clap::Parser)]
 #[clap(about = "Filters LCOV tracefiles with path remapping")]
 struct Opt {
+    /// Disables validation such as checksum checking
+    #[arg(long = "loose")]
+    loose: bool,
+
     /// Remap source file path prefix, format: FROM=TO (can repeat)
     #[arg(long = "remap-path-prefix", value_name = "FROM=TO")]
     remap_path_prefix: Vec<PrefixMap>,
@@ -79,8 +83,17 @@ impl FromStr for RegexMap {
 fn run(opt: &Opt) -> Result<(), Box<dyn std::error::Error>> {
     let mut report = Report::new();
 
+    let parse_options = if opt.loose {
+        ParseOptions::LOOSE
+    } else {
+        ParseOptions::CHECK_CONSISTENCY
+    };
+
     for path in &opt.files {
-        report.merge(Report::from_file(path)?)?;
+        report.merge_with_options(
+            Report::from_file_with_options(path, &parse_options)?,
+            &parse_options.merge_options,
+        )?;
     }
 
     // Stream records and remap only the SourceFile paths.

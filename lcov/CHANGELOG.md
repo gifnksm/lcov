@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Added
+
+* Add `ParseOptions` and `MergeOptions` to control how reports handle conflicting
+  function start lines, conflicting line checksums, and execution count overflow.
+  Use them with `Report::from_reader_with_options`, `Report::from_file_with_options`,
+  and `Report::merge_with_options`. The `STRICT` presets return an error on count
+  overflow.
+
 ### Changed
 
 * **Breaking change.** `Record`, `RecordKind`, `reader::Error`,
@@ -27,9 +35,18 @@ The format is based on [Keep a Changelog], and this project adheres to
   an `UnknownRecordKind { kind }` variant that carries the unrecognized kind.
   The error implements `Display` and `std::error::Error` and no longer implements
   `Copy`.
+* **Breaking change.** `Report::from_reader` and `Report::from_file` now reject
+  conflicting function start lines and line checksums when combining coverage
+  for the same test and source file. To accept these conflicts, pass
+  `&ParseOptions::LOOSE` to `Report::from_reader_with_options` or
+  `Report::from_file_with_options`.
 
 ### Fixed
 
+* Merge sections for the same test and source file when reading a tracefile.
+  A test name applies to subsequent sections until another `TN:` record appears.
+  ([#264])
+* Add execution counts from repeated `DA` and `BRDA` records within a section.
 * Preserve function execution counts when an `FN` record follows `FNDA` records
   for the same function within a tracefile section. ([#265])
 
@@ -193,5 +210,6 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
 [#247]: https://github.com/gifnksm/lcov/issues/247
+[#264]: https://github.com/gifnksm/lcov/issues/264
 [#265]: https://github.com/gifnksm/lcov/issues/265
 [#31]: https://github.com/gifnksm/lcov/issues/31

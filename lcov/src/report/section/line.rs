@@ -5,7 +5,8 @@
 //! [`Lines`]: ./type.Linesh.html
 use std::{collections::BTreeMap, iter};
 
-use super::{Merge, MergeError, Record};
+use super::{MergeError, MergeValue, Record};
+use crate::report::{MergeOptions, helper};
 
 /// A map of coverage information about lines.
 pub type Lines = BTreeMap<Key, Value>;
@@ -36,25 +37,21 @@ pub struct Value {
     pub checksum: Option<String>,
 }
 
-impl Merge for Value {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError> {
-        if let Some(checksum) = other.checksum.as_ref() {
-            if let Some(my_checksum) = self.checksum.as_ref() {
-                if checksum != my_checksum {
-                    return Err(MergeError::UnmatchedChecksum);
-                }
-            }
-        }
-
-        self.merge_lossy(other);
-        Ok(())
-    }
-
-    fn merge_lossy(&mut self, other: Self) {
+impl MergeValue for Value {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
         if other.checksum.is_some() {
+            if !options.ignore_unmatched_checksum
+                && self.checksum.is_some()
+                && self.checksum != other.checksum
+            {
+                return Err(MergeError::UnmatchedChecksum);
+            }
+
             self.checksum = other.checksum;
         }
-        self.count = u64::saturating_add(self.count, other.count);
+        self.count = helper::add_u64(self.count, other.count, options)
+            .map_err(|()| MergeError::LineCountOverflow)?;
+        Ok(())
     }
 }
 

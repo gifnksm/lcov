@@ -12,8 +12,23 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased] - ReleaseDate
 
+### Added
+
+* Add the `--loose` option to `lcov-filter`.
+
+### Changed
+
+* When reading tracefiles, `lcov-merge` and `lcov-filter` now reject conflicting
+  function start lines and line checksums for the same test and source file.
+  Use `--loose` with either command to accept these conflicts within and between
+  tracefiles.
+
 ### Fixed
 
+* Preserve coverage from repeated sections for the same test and source file in
+  `lcov-merge` and `lcov-filter`. ([#264])
+* Add execution counts from repeated `DA` and `BRDA` records within a section in
+  both commands.
 * Preserve function execution counts in `lcov-merge` and `lcov-filter` when an
   `FN` record follows `FNDA` records for the same function. ([#265])
 
@@ -171,6 +186,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 [#246]: https://github.com/gifnksm/lcov/pull/246
 [#247]: https://github.com/gifnksm/lcov/issues/247
+[#264]: https://github.com/gifnksm/lcov/issues/264
 [#265]: https://github.com/gifnksm/lcov/issues/265
 [lcov 0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
 [lcov 0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0

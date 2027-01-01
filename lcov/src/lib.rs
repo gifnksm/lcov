@@ -34,7 +34,6 @@
 //! Parsing an LCOV tracefile:
 //!
 //! ```rust
-//! # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
 //! use lcov::{Reader, Record, RecordKind};
 //!
 //! // Reader yields records or read and parse errors.
@@ -49,17 +48,12 @@
 //! for record in records {
 //!     println!("{}", record);
 //! }
-//! # Ok(())
-//! # }
-//! # fn main() {
-//! #   try_main().expect("failed to run test");
-//! # }
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! Creating an LCOV report from `String`:
 //!
 //! ```rust
-//! # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
 //! use lcov::{Reader, Record};
 //!
 //! let input = "\
@@ -96,17 +90,12 @@
 //!     .map(|rec| format!("{}\n", rec))
 //!     .collect::<String>();
 //! assert_eq!(input, output);
-//! # Ok(())
-//! # }
-//! # fn main() {
-//! #   try_main().expect("failed to run test");
-//! # }
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! Merging tracefiles:
 //!
 //! ```rust
-//! # fn try_main() -> Result<(), Box<dyn std::error::Error>> {
 //! use lcov::{Record, RecordKind, Report};
 //!
 //! // Creates an empty `Report`.
@@ -122,11 +111,7 @@
 //! for record in report.into_records() {
 //!     println!("{}", record);
 //! }
-//! # Ok(())
-//! # }
-//! # fn main() {
-//! #   try_main().expect("failed to run test");
-//! # }
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! [LCOV]: http://ltp.sourceforge.net/coverage/lcov.php

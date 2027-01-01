@@ -6,7 +6,8 @@
 use std::{collections::BTreeMap, iter, path::PathBuf};
 
 use self::{branch::Branches, function::Functions, line::Lines};
-use super::{Merge, MergeError, ParseError, Parser, ReadError, Record, RecordKind};
+use super::{MergeError, MergeValue, ParseError, Parser, ReadError, Record, RecordKind};
+use crate::report::{MergeOptions, helper};
 
 pub mod branch;
 pub mod function;
@@ -53,112 +54,107 @@ impl Value {
     }
 }
 
-impl Merge for Value {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError> {
-        self.functions.merge_checked(other.functions)?;
-        self.branches.merge_checked(other.branches)?;
-        self.lines.merge_checked(other.lines)?;
+impl MergeValue for Value {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
+        self.functions.merge_value(other.functions, options)?;
+        self.branches.merge_value(other.branches, options)?;
+        self.lines.merge_value(other.lines, options)?;
         Ok(())
-    }
-
-    fn merge_lossy(&mut self, other: Self) {
-        self.functions.merge_lossy(other.functions);
-        self.branches.merge_lossy(other.branches);
-        self.lines.merge_lossy(other.lines);
     }
 }
 
-pub(crate) fn parse<I>(parser: &mut Parser<I, Record>) -> Result<Sections, ParseError>
+pub(crate) fn parse<I>(
+    test_name: Option<&str>,
+    parser: &mut Parser<I, Record>,
+    merge_options: &MergeOptions,
+) -> Result<Option<(Key, Value)>, ParseError>
 where
     I: Iterator<Item = Result<Record, ReadError>>,
 {
-    let mut sections = Sections::new();
+    let mut source_file = None;
+    let mut functions = Functions::default();
+    let mut branches = Branches::default();
+    let mut lines = Lines::default();
 
-    while parser.peek().map_err(ParseError::Read)?.is_some() {
-        // Sometimes, lcov emits TN: records multiple times, so skip the first TN: record.
-        let mut test_name = None;
-        while let Some(tn) = eat_if_matches!(parser, Record::TestName { name } => name) {
-            test_name = Some(tn);
-        }
-        // Sometimes, lcov emit extra TN: records at the end of the tracefile.
-        if parser.peek().map_err(ParseError::Read)?.is_none() {
-            break;
-        }
-
-        let mut source_file = None;
-        let mut functions = Functions::default();
-        let mut branches = Branches::default();
-        let mut lines = Lines::default();
-
-        loop {
-            match parser.pop()?.ok_or(ParseError::UnexpectedEof)? {
-                rec @ Record::TestName { .. } => {
-                    return Err(ParseError::UnexpectedRecord {
-                        expected: RecordKind::EndOfRecord,
-                        found: rec.kind(),
-                    });
-                }
-                Record::SourceFile { path } => source_file = Some(path),
-                Record::FunctionName { name, start_line } => {
-                    let key = function::Key { name };
-                    let value = functions.entry(key).or_default();
-                    value.start_line = Some(start_line);
-                }
-                Record::FunctionData { name, count } => {
-                    let key = function::Key { name };
-                    let value = functions.entry(key).or_default();
-                    value.count = u64::saturating_add(value.count, count);
-                }
-                Record::BranchData {
+    loop {
+        match parser.pop()?.ok_or(ParseError::UnexpectedEof)? {
+            rec @ Record::TestName { .. } => {
+                return Err(ParseError::UnexpectedRecord {
+                    expected: RecordKind::EndOfRecord,
+                    found: rec.kind(),
+                });
+            }
+            Record::SourceFile { path } => source_file = Some(path),
+            Record::FunctionName { name, start_line } => {
+                let key = function::Key { name };
+                let value = function::Value {
+                    start_line: Some(start_line),
+                    count: 0,
+                };
+                helper::merge_entry(&mut functions, key, value, merge_options)
+                    .map_err(MergeError::to_parse_error)?;
+            }
+            Record::FunctionData { name, count } => {
+                let key = function::Key { name };
+                let value = function::Value {
+                    start_line: None,
+                    count,
+                };
+                helper::merge_entry(&mut functions, key, value, merge_options)
+                    .map_err(MergeError::to_parse_error)?;
+            }
+            Record::BranchData {
+                line,
+                block,
+                branch,
+                taken,
+            } => {
+                let key = branch::Key {
                     line,
                     block,
                     branch,
-                    taken,
-                } => {
-                    let key = branch::Key {
-                        line,
-                        block,
-                        branch,
-                    };
-                    let value = branches.entry(key).or_default();
-                    *value = branch::Value { taken };
-                }
-                Record::LineData {
-                    line,
-                    count,
-                    checksum,
-                } => {
-                    let key = line::Key { line };
-                    let value = lines.entry(key).or_default();
-                    *value = line::Value { count, checksum };
-                }
-                Record::FunctionsFound { .. }
-                | Record::FunctionsHit { .. }
-                | Record::BranchesFound { .. }
-                | Record::BranchesHit { .. }
-                | Record::LinesFound { .. }
-                | Record::LinesHit { .. } => {} // ignore
-                Record::EndOfRecord => break,
+                };
+                let value = branch::Value { taken };
+                helper::merge_entry(&mut branches, key, value, merge_options)
+                    .map_err(MergeError::to_parse_error)?;
             }
-        }
-
-        let key = Key {
-            test_name: test_name.unwrap_or_default(),
-            source_file: source_file.unwrap_or_default(),
-        };
-        let value = Value {
-            functions,
-            branches,
-            lines,
-        };
-        // If the new section contains no data, ignore it.
-        // LCOV merge (`lcov -c -a XXX`) behaves the same way.
-        if !value.is_empty() {
-            sections.insert(key, value);
+            Record::LineData {
+                line,
+                count,
+                checksum,
+            } => {
+                let key = line::Key { line };
+                let value = line::Value { count, checksum };
+                helper::merge_entry(&mut lines, key, value, merge_options)
+                    .map_err(MergeError::to_parse_error)?;
+            }
+            Record::FunctionsFound { .. }
+            | Record::FunctionsHit { .. }
+            | Record::BranchesFound { .. }
+            | Record::BranchesHit { .. }
+            | Record::LinesFound { .. }
+            | Record::LinesHit { .. } => {} // ignore
+            Record::EndOfRecord => break,
         }
     }
 
-    Ok(sections)
+    let key = Key {
+        test_name: test_name.unwrap_or_default().to_owned(),
+        source_file: source_file.unwrap_or_default(),
+    };
+    let value = Value {
+        functions,
+        branches,
+        lines,
+    };
+
+    // If the new section contains no data, ignore it.
+    // LCOV merge (`lcov -c -a XXX`) behaves the same way.
+    if value.is_empty() {
+        return Ok(None);
+    }
+
+    Ok(Some((key, value)))
 }
 
 pub(crate) fn into_records(sections: Sections) -> Box<dyn Iterator<Item = Record>> {

@@ -5,7 +5,8 @@
 //! [`Branches`]: ./type.Branches.html
 use std::{collections::BTreeMap, iter};
 
-use super::{Merge, MergeError, Record};
+use super::{MergeError, MergeValue, Record};
+use crate::report::{MergeOptions, helper};
 
 /// A map of coverage information about branches.
 pub type Branches = BTreeMap<Key, Value>;
@@ -38,16 +39,11 @@ pub struct Value {
     pub taken: Option<u64>,
 }
 
-impl Merge for Value {
-    fn merge_checked(&mut self, other: Self) -> Result<(), MergeError> {
-        self.merge_lossy(other);
+impl MergeValue for Value {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
+        self.taken = helper::add_u64_opt(self.taken, other.taken, options)
+            .map_err(|()| MergeError::BranchCountOverflow)?;
         Ok(())
-    }
-
-    fn merge_lossy(&mut self, other: Self) {
-        if let Some(taken) = other.taken {
-            self.taken = Some(u64::saturating_add(self.taken.unwrap_or(0), taken));
-        }
     }
 }
 
