@@ -100,6 +100,24 @@ pub enum Record {
         /// Execution count.
         count: u64,
     },
+    /// Represents an LCOV 2.2+ `FNL` record.
+    FunctionLeader {
+        /// Index of this function group within the current source-file section.
+        index: u32,
+        /// Line number of function start.
+        start_line: u32,
+        /// Line number of function end, if available.
+        end_line: Option<u32>,
+    },
+    /// Represents an LCOV 2.2+ `FNA` record.
+    FunctionAlias {
+        /// Index of this alias's function group in the current section.
+        index: u32,
+        /// Execution count for this alias.
+        count: u64,
+        /// Function alias name.
+        name: String,
+    },
     /// Represents a `FNF` record.
     ///
     /// # Examples
@@ -266,6 +284,10 @@ pub enum RecordKind {
     FunctionName,
     /// Represents a `FNDA` record.
     FunctionData,
+    /// Represents a `FNL` record.
+    FunctionLeader,
+    /// Represents a `FNA` record.
+    FunctionAlias,
     /// Represents a `FNF` record.
     FunctionsFound,
     /// Represents a `FNH` record.
@@ -309,7 +331,7 @@ impl Record {
         kind_impl! {
             *self;
             TestName, SourceFile,
-            FunctionName, FunctionData, FunctionsFound, FunctionsHit,
+            FunctionName, FunctionData, FunctionLeader, FunctionAlias, FunctionsFound, FunctionsHit,
             BranchData, BranchesFound, BranchesHit,
             LineData, LinesFound, LinesHit,
             EndOfRecord
@@ -329,8 +351,9 @@ impl RecordKind {
     #[must_use]
     pub fn as_str(&self) -> &'static str {
         use RecordKind::{
-            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
-            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionAlias, FunctionData,
+            FunctionLeader, FunctionName, FunctionsFound, FunctionsHit, LineData, LinesFound,
+            LinesHit, SourceFile, TestName,
         };
 
         match *self {
@@ -338,6 +361,8 @@ impl RecordKind {
             SourceFile => "SF",
             FunctionName => "FN",
             FunctionData => "FNDA",
+            FunctionLeader => "FNL",
+            FunctionAlias => "FNA",
             FunctionsFound => "FNF",
             FunctionsHit => "FNH",
             BranchData => "BRDA",

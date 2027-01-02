@@ -132,6 +132,17 @@ impl LineNum {
             });
         section.functions.extend(functions);
 
+        let mut inferred_end = u32::MAX;
+        section.function_groups = mem::take(&mut section.function_groups)
+            .into_iter()
+            .rev()
+            .filter(|(start_line, group)| {
+                let end_line = group.end_line.unwrap_or(inferred_end);
+                inferred_end = start_line.saturating_sub(1);
+                self.contains(Range::new(*start_line, end_line))
+            })
+            .collect();
+
         section.branches.filter_map(|(key, value)| {
             if self.contains(Range::from_line(key.line)) {
                 Some((key, value))

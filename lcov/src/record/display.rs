@@ -11,8 +11,9 @@ impl Display for RecordKind {
 impl Display for Record {
     fn fmt(&self, f: &mut Formatter) -> Result {
         use Record::{
-            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
-            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionAlias, FunctionData,
+            FunctionLeader, FunctionName, FunctionsFound, FunctionsHit, LineData, LinesFound,
+            LinesHit, SourceFile, TestName,
         };
 
         let kind = self.kind();
@@ -24,6 +25,21 @@ impl Display for Record {
                 start_line,
             } => write!(f, "{kind}:{start_line},{name}")?,
             FunctionData { ref name, count } => write!(f, "{kind}:{count},{name}")?,
+            FunctionLeader {
+                index,
+                start_line,
+                end_line,
+            } => {
+                write!(f, "{kind}:{index},{start_line}")?;
+                if let Some(end_line) = end_line {
+                    write!(f, ",{end_line}")?;
+                }
+            }
+            FunctionAlias {
+                index,
+                count,
+                ref name,
+            } => write!(f, "{kind}:{index},{count},{name}")?,
             FunctionsFound { found } | BranchesFound { found } | LinesFound { found } => {
                 write!(f, "{kind}:{found}")?;
             }

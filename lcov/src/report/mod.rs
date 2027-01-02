@@ -311,9 +311,9 @@ impl Report {
     ///
     /// # Errors
     ///
-    /// Depending on the options, returns a [`MergeError`] for conflicting function
-    /// start lines, conflicting line checksums, or execution count overflow. On error,
-    /// this report may already contain changes from the merge.
+    /// Depending on the options, returns a [`MergeError`] for conflicting legacy
+    /// function start lines, conflicting line checksums, or execution count overflow.
+    /// On error, this report may already contain changes from the merge.
     ///
     /// # Examples
     ///
@@ -337,10 +337,10 @@ impl Report {
     ///
     /// # Errors
     ///
-    /// Returns [`MergeError::UnmatchedFunctionLine`] if two entries for the same
-    /// function provide different start lines, or [`MergeError::UnmatchedChecksum`] if
-    /// two entries for the same line provide different checksums. On error, `self` may
-    /// already contain changes from the merge.
+    /// Returns [`MergeError::UnmatchedFunctionLine`] if two legacy entries for the
+    /// same function provide different start lines, or [`MergeError::UnmatchedChecksum`]
+    /// if two entries for the same line provide different checksums. On error, `self`
+    /// may already contain changes from the merge.
     ///
     /// # Examples
     ///

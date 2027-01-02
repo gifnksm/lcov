@@ -31,14 +31,17 @@ impl FromStr for RecordKind {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         use RecordKind::{
-            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
-            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionAlias, FunctionData,
+            FunctionLeader, FunctionName, FunctionsFound, FunctionsHit, LineData, LinesFound,
+            LinesHit, SourceFile, TestName,
         };
         let kind = match s {
             "TN" => TestName,
             "SF" => SourceFile,
             "FN" => FunctionName,
             "FNDA" => FunctionData,
+            "FNL" => FunctionLeader,
+            "FNA" => FunctionAlias,
             "FNF" => FunctionsFound,
             "FNH" => FunctionsHit,
             "BRDA" => BranchData,
@@ -172,8 +175,9 @@ impl FromStr for Record {
 
     fn from_str(mut s: &str) -> Result<Self, Self::Err> {
         use Record::{
-            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionData, FunctionName,
-            FunctionsFound, FunctionsHit, LineData, LinesFound, LinesHit, SourceFile, TestName,
+            BranchData, BranchesFound, BranchesHit, EndOfRecord, FunctionAlias, FunctionData,
+            FunctionLeader, FunctionName, FunctionsFound, FunctionsHit, LineData, LinesFound,
+            LinesHit, SourceFile, TestName,
         };
         use RecordKind as Kind;
 
@@ -193,6 +197,16 @@ impl FromStr for Record {
             Kind::SourceFile => parse_record!(body => SourceFile { .. path }),
             Kind::FunctionName => parse_record!(body => FunctionName { start_line, .. name }),
             Kind::FunctionData => parse_record!(body => FunctionData { count, .. name }),
+            Kind::FunctionLeader => {
+                parse_record!(body => FunctionLeader { index, start_line, ?end_line })
+            }
+            Kind::FunctionAlias => {
+                let record = parse_record!(body => FunctionAlias { index, count, .. name })?;
+                if matches!(&record, FunctionAlias { name, .. } if name.is_empty()) {
+                    return Err(ParseRecordError::FieldNotFound("name"));
+                }
+                Ok(record)
+            }
             Kind::FunctionsFound => parse_record!(body => FunctionsFound { found }),
             Kind::FunctionsHit => parse_record!(body => FunctionsHit { hit }),
             Kind::BranchData => parse_record!(body => BranchData { line, block, branch, taken}),

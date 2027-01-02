@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 ### Added
 
 * Add the `--loose` option to `lcov-filter`.
+* Read and preserve LCOV 2.2+ `FNL`/`FNA` function coverage in `lcov-merge` and
+  `lcov-filter`. ([#266])
 
 ### Changed
 
@@ -188,6 +190,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 [#247]: https://github.com/gifnksm/lcov/issues/247
 [#264]: https://github.com/gifnksm/lcov/issues/264
 [#265]: https://github.com/gifnksm/lcov/issues/265
+[#266]: https://github.com/gifnksm/lcov/issues/266
 [lcov 0.8.2]: https://github.com/gifnksm/lcov/compare/lcov-v0.8.1...lcov-v0.8.2
 [lcov 0.8.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.7.2...lcov-v0.8.0
 [lcov 0.7.0]: https://github.com/gifnksm/lcov/compare/lcov-v0.6.0...lcov-v0.7.0
