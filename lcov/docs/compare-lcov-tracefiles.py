@@ -45,7 +45,14 @@ def fixtures(source):
             "function",
             trace("FNL:0,10,18\nFNA:0,1,foo(int, int)\n"),
         ),
-        ("branch", "branch", trace("BRDA:10,0,0,1\nBRDA:10,0,1,0\n")),
+        (
+            "branch",
+            "branch",
+            trace(
+                "BRDA:10,0,0,1\nBRDA:10,0,1,0\nBRF:99\nBRH:99\n",
+                line_data="DA:10,1\nLF:99\nLH:99",
+            ),
+        ),
         (
             "branch-expression",
             "branch",
@@ -144,6 +151,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("old", type=Path, help="path to the older LCOV executable")
     parser.add_argument("new", type=Path, help="path to the newer LCOV executable")
+    parser.add_argument(
+        "--show-matches",
+        action="store_true",
+        help="show the output for identical results",
+    )
     args = parser.parse_args()
     binaries = [path.expanduser().absolute() for path in (args.old, args.new)]
 
@@ -163,6 +175,8 @@ def main():
                 print(f"\n{case[0]}:")
                 if old == new:
                     print(f"  same result ({old[0]})")
+                    if args.show_matches:
+                        print("\n".join(f"  {line}" for line in old[1:]))
                 else:
                     print(
                         "\n".join(
