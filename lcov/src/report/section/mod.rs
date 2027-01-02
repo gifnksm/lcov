@@ -44,8 +44,8 @@ pub struct Key {
 pub struct Value {
     /// Legacy function coverage information in the section.
     pub functions: Functions,
-    /// LCOV 2.2+ function groups in the section, including legacy functions
-    /// with a known location when the two formats are combined.
+    /// LCOV 2.2+ function groups in the section, including legacy functions with a
+    /// known location when the two formats are combined.
     pub function_groups: Groups,
     /// Branch coverage information in the section.
     pub branches: Branches,

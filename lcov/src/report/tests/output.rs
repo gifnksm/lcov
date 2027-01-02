@@ -1,6 +1,6 @@
 use indoc::indoc;
 
-use crate::{Record, Report};
+use crate::{Record, Report, report::tests::render};
 
 #[test]
 fn recomputes_function_branch_and_line_totals() {
@@ -47,4 +47,17 @@ fn recomputes_function_branch_and_line_totals() {
             Record::LinesHit { hit: 2 },
         ],
     );
+}
+
+#[test]
+fn retains_ambiguous_legacy_count() {
+    let input = "SF:foo.c\nFNL:0,1\nFNA:0,2,foo\nFNL:1,9\nFNA:1,3,foo\nFNDA:7,foo\nend_of_record\n";
+    let report: Report = input.parse().unwrap();
+    let section = report.sections.values().next().unwrap();
+    assert_eq!(section.function_groups[&1].aliases["foo"], 2);
+    assert_eq!(section.function_groups[&9].aliases["foo"], 3);
+    assert_eq!(section.functions.values().next().unwrap().count, 7);
+    let output = render(report.clone());
+    assert!(output.contains("FNDA:7,foo\n"));
+    assert_eq!(output.parse::<Report>().unwrap(), report);
 }
