@@ -58,6 +58,38 @@ fn function_data() {
 }
 
 #[test]
+fn function_leader_and_alias() {
+    for (line, end_line) in [("FNL:3,10", None), ("FNL:3,10,18", Some(18))] {
+        check_parse_ok(
+            line,
+            &FunctionLeader {
+                index: 3,
+                start_line: 10,
+                end_line,
+            },
+        );
+    }
+    check_parse_ok(
+        "FNA:3,12,foo<int, char>",
+        &FunctionAlias {
+            index: 3,
+            count: 12,
+            name: "foo<int, char>".into(),
+        },
+    );
+    for input in [
+        "FNL:3",
+        "FNL:3,10,no",
+        "FNL:3,10,18,20",
+        "FNA:3,12",
+        "FNA:3,12,",
+        "FNA:3,no,foo",
+    ] {
+        assert!(input.parse::<Record>().is_err(), "{input}");
+    }
+}
+
+#[test]
 fn functions_found_hit() {
     fn check_ok(n: u32) {
         check_parse_ok(&format!("FNF:{n}"), &FunctionsFound { found: n });

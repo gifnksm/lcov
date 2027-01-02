@@ -132,6 +132,17 @@ impl LineNum {
             });
         section.functions.extend(functions);
 
+        let mut inferred_end = u32::MAX;
+        section.function_groups = mem::take(&mut section.function_groups)
+            .into_iter()
+            .rev()
+            .filter(|(start_line, group)| {
+                let end_line = group.end_line.unwrap_or(inferred_end);
+                inferred_end = start_line.saturating_sub(1);
+                self.contains(Range::new(*start_line, end_line))
+            })
+            .collect();
+
         section.branches.filter_map(|(key, value)| {
             if self.contains(Range::from_line(key.line)) {
                 Some((key, value))
@@ -288,6 +299,7 @@ impl Range {
 #[cfg(test)]
 mod tests {
     use super::{LineNum, Range};
+    use crate::Report;
 
     #[test]
     fn join() {
@@ -358,5 +370,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn line_filter_keeps_all_aliases_in_a_group() {
+        let input = include_str!("../../tests/fixtures/report.function-aliases.info");
+        let mut report: Report = input.parse().unwrap();
+        let section = report.sections.values_mut().next().unwrap();
+        let filter: LineNum = [3..4, 7..8].into_iter().collect();
+        filter.apply(section);
+        let names: Vec<_> = section.function_groups[&1]
+            .aliases
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(names, ["foo", "foo<int, char>"]);
+        assert_eq!(section.function_groups.len(), 1);
+
+        let mut report: Report = input.parse().unwrap();
+        let section = report.sections.values_mut().next().unwrap();
+        let mut filter = LineNum::new();
+        filter.insert(7..8);
+        filter.apply(section);
+        assert!(section.function_groups.is_empty());
     }
 }

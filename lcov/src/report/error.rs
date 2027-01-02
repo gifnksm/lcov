@@ -69,6 +69,25 @@ pub enum ParseError {
     #[error("unexpected end of file")]
     UnexpectedEof,
 
+    /// Two `FNL` records use the same index within one section.
+    #[error("duplicate function leader index {index}")]
+    DuplicateFunctionLeader {
+        /// The repeated group index.
+        index: u32,
+    },
+    /// An `FNA` record references an index without a preceding `FNL` in the section.
+    #[error("unknown function leader index {index}")]
+    UnknownFunctionLeader {
+        /// The unknown group index.
+        index: u32,
+    },
+    /// An `FNL` record has no corresponding `FNA` records in the section.
+    #[error("missing alias for function leader index {index}")]
+    MissingFunctionAlias {
+        /// The group index without an alias.
+        index: u32,
+    },
+
     /// Records give different start lines for the same function in a report section.
     ///
     /// # Examples

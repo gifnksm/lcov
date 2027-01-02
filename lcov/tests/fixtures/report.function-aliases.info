@@ -1,0 +1,17 @@
+TN:test
+SF:foo.c
+FNL:8,1,5
+FNA:8,2,foo
+FNA:8,0,foo<int, char>
+FNL:3,9
+FNA:3,0,bar
+FNF:2
+FNH:1
+DA:1,2
+end_of_record
+SF:other.c
+FNL:8,20
+FNA:8,7,baz
+FNF:1
+FNH:1
+end_of_record

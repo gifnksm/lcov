@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 * Parse `Report` directly from LCOV text with `FromStr` or
   `Report::from_str_with_options`, or from bytes with `Report::from_bytes` or
   `Report::from_bytes_with_options`.
+* Parse and write LCOV 2.2+ `FNL`/`FNA` function leaders and aliases. Reports
+  retain optional function end lines and count modern function coverage by group.
+  Sections with only legacy function records keep the `FN`/`FNDA` output format.
+  ([#266])
 
 ### Changed
 
@@ -211,4 +215,5 @@ The format is based on [Keep a Changelog], and this project adheres to
 [#247]: https://github.com/gifnksm/lcov/issues/247
 [#264]: https://github.com/gifnksm/lcov/issues/264
 [#265]: https://github.com/gifnksm/lcov/issues/265
+[#266]: https://github.com/gifnksm/lcov/issues/266
 [#31]: https://github.com/gifnksm/lcov/issues/31

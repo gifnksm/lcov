@@ -100,3 +100,129 @@ pub(crate) fn into_records(functions: Functions) -> Box<dyn Iterator<Item = Reco
         });
     Box::new(iter)
 }
+
+/// A map of LCOV 2.2+ function groups, keyed by their start line.
+pub type Groups = BTreeMap<u32, Group>;
+
+/// Coverage for a group of function aliases at the same source location.
+#[non_exhaustive]
+#[derive(Debug, Clone, Default, Eq, PartialEq)]
+pub struct Group {
+    /// Line number of function end, if available.
+    pub end_line: Option<u32>,
+    /// Execution counts keyed by alias name.
+    pub aliases: BTreeMap<String, u64>,
+}
+
+impl MergeValue for u64 {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
+        *self = helper::add_u64(*self, other, options)
+            .map_err(|()| MergeError::FunctionCountOverflow)?;
+        Ok(())
+    }
+}
+
+impl MergeValue for Group {
+    fn merge_value(&mut self, other: Self, options: &MergeOptions) -> Result<(), MergeError> {
+        self.aliases.merge_value(other.aliases, options)?;
+        self.end_line = self.end_line.max(other.end_line);
+        Ok(())
+    }
+}
+
+pub(crate) fn promote_legacy(
+    functions: &mut Functions,
+    groups: &mut Groups,
+    options: &MergeOptions,
+) -> Result<(), MergeError> {
+    promote_functions(functions, groups, options, |_, value| value.start_line)?;
+    if functions.is_empty() {
+        return Ok(());
+    }
+
+    // A count-only FNDA can join a group if its alias has a unique location.
+    let mut locations = BTreeMap::new();
+    for (&start_line, group) in groups.iter() {
+        for name in group.aliases.keys() {
+            locations
+                .entry(name.clone())
+                .and_modify(|location| *location = None)
+                .or_insert(Some(start_line));
+        }
+    }
+
+    promote_functions(functions, groups, options, |key, _| {
+        locations.get(&key.name).copied().flatten()
+    })
+}
+
+fn promote_functions(
+    functions: &mut Functions,
+    groups: &mut Groups,
+    options: &MergeOptions,
+    locate: impl Fn(&Key, &Value) -> Option<u32>,
+) -> Result<(), MergeError> {
+    let mut result = Ok(());
+    functions.retain(|key, value| {
+        if result.is_err() || key.name.is_empty() {
+            return true;
+        }
+        let Some(start_line) = locate(key, value) else {
+            return true;
+        };
+        let aliases = &mut groups.entry(start_line).or_default().aliases;
+        result = helper::merge_entry(aliases, key.name.clone(), value.count, options);
+        result.is_err()
+    });
+    result
+}
+
+pub(crate) fn into_grouped_records(
+    functions: Functions,
+    groups: Groups,
+) -> impl Iterator<Item = Record> {
+    let mut found = functions.len();
+    let mut hit = functions.values().filter(|value| value.count > 0).count();
+    for group in groups.values().filter(|group| !group.aliases.is_empty()) {
+        found = found.saturating_add(1);
+        hit = hit.saturating_add(usize::from(group.aliases.values().any(|&count| count > 0)));
+    }
+    let found = u32::try_from(found).unwrap_or(u32::MAX);
+    let hit = u32::try_from(hit).unwrap_or(u32::MAX);
+
+    // Group IDs are local to a source-file section.
+    let grouped_records = groups
+        .into_iter()
+        .filter(|(_, group)| !group.aliases.is_empty())
+        .enumerate()
+        .flat_map(|(index, (start_line, Group { end_line, aliases }))| {
+            let index = u32::try_from(index).unwrap_or(u32::MAX);
+            let leader = Record::FunctionLeader {
+                index,
+                start_line,
+                end_line,
+            };
+            iter::once(leader).chain(
+                aliases
+                    .into_iter()
+                    .map(move |(name, count)| Record::FunctionAlias { index, name, count }),
+            )
+        });
+    // Keep any legacy FNDA whose location cannot be resolved.
+    let ungrouped =
+        functions
+            .into_iter()
+            .flat_map(|(Key { name }, Value { start_line, count })| {
+                let definition = start_line.map(|start_line| Record::FunctionName {
+                    name: name.clone(),
+                    start_line,
+                });
+                definition
+                    .into_iter()
+                    .chain(iter::once(Record::FunctionData { name, count }))
+            });
+    grouped_records.chain(ungrouped).chain([
+        Record::FunctionsFound { found },
+        Record::FunctionsHit { hit },
+    ])
+}
